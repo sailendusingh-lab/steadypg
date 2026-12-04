@@ -1,1724 +1,2910 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f17" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>SteadyPG — NEET-PG & INI-CET Companion</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --surface: #131a26;
-      --surface-2: #1a2333;
-      --border: #253147;
-      --text: #eef2f8;
-      --muted: #8b98b0;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --green: #34d399;
-      --green-soft: rgba(52, 211, 153, 0.14);
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.14);
-      --purple: #a78bfa;
-      --purple-soft: rgba(167, 139, 250, 0.14);
-      --red: #f87171;
-      --red-soft: rgba(248, 113, 113, 0.14);
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0;
-      background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      min-height: 100vh;
-    }
-    .app { max-width: 960px; margin: 0 auto; padding: 12px 12px 92px; }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 6px 2px 12px; border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, #0ea5e9, #34d399);
-      display: grid; place-items: center; font-weight: 800; color: #06101c; font-size: 15px;
-    }
-    .brand h1 { font-size: 17px; margin: 0; letter-spacing: -0.02em; }
-    .brand small { display: block; font-size: 11px; color: var(--muted); }
-    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .sync-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
-      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-      cursor: pointer;
-    }
-    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
-    .sync-pill.synced { color: var(--green); border-color: rgba(52,211,153,0.35); background: var(--green-soft); }
-    .sync-pill.synced .sync-dot { background: var(--green); }
-    .sync-pill.syncing { color: var(--accent); border-color: rgba(56,189,248,0.35); background: var(--accent-soft); }
-    .sync-pill.syncing .sync-dot { background: var(--accent); }
-    .sync-pill.error { color: var(--red); border-color: rgba(248,113,113,0.35); background: var(--red-soft); }
-    .sync-pill.error .sync-dot { background: var(--red); }
-    .icon-btn {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-    }
-    .icon-btn.primary { background: var(--accent); color: #05131f; border-color: var(--accent); }
-    .tabs {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
-      background: var(--surface); padding: 4px; border-radius: 12px;
-      border: 1px solid var(--border); margin-bottom: 12px;
-    }
-    @media (max-width: 560px) {
-      .tabs { grid-template-columns: repeat(3, 1fr); }
-    }
-    .tab {
-      border: 0; background: transparent; color: var(--muted);
-      padding: 8px 4px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .tab.active { background: var(--surface-2); color: var(--text); }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
-    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 13px; margin-bottom: 12px;
-    }
-    .card.clickable { cursor: pointer; }
-    .card-head {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
-    }
-    .card-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .countdown-val { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
-    .countdown-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .pill {
-      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
-      background: var(--accent-soft); color: var(--accent);
-    }
-    .pill.green { background: var(--green-soft); color: var(--green); }
-    .pill.amber { background: var(--amber-soft); color: var(--amber); }
-    .pill.purple { background: var(--purple-soft); color: var(--purple); }
-    .pill.red { background: var(--red-soft); color: var(--red); }
-    .row { display: flex; gap: 7px; align-items: center; }
-    .row.wrap { flex-wrap: wrap; }
-    input, select, textarea {
-      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 9px 10px; font-size: 13px;
-      font-family: inherit;
-    }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-    .btn {
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      border-radius: 9px; padding: 8px 11px; font-size: 12px; font-weight: 600;
-      cursor: pointer; white-space: nowrap;
-    }
-    .btn.sm { padding: 5px 8px; font-size: 12px; border-radius: 7px; }
-    .btn.primary { background: var(--accent); color: #04131e; border-color: var(--accent); }
-    .btn.green { background: var(--green); color: #041b12; border-color: var(--green); }
-    .btn.purple { background: var(--purple); color: #0d071f; border-color: var(--purple); }
-    .btn.danger { background: var(--red-soft); color: var(--red); border-color: rgba(248,113,113,0.35); }
-    .progress-wrap {
-      width: 100%; height: 8px; background: var(--surface-2);
-      border-radius: 999px; overflow: hidden; margin: 8px 0;
-    }
-    .progress-fill { height: 100%; background: var(--accent); transition: width 0.2s ease; }
-    .progress-fill.green { background: var(--green); }
-    .progress-fill.purple { background: var(--purple); }
-    .counter-big { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .counter-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-    .list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 11px;
-    }
-    .item.done { opacity: 0.62; }
-    .item.done .item-text { text-decoration: line-through; }
-    .check {
-      width: 21px; height: 21px; border-radius: 6px; border: 2px solid var(--border);
-      display: grid; place-items: center; cursor: pointer; flex-shrink: 0; font-size: 13px; font-weight: 800;
-    }
-    .item.done .check { background: var(--green); border-color: var(--green); color: #041b12; }
-    .item-main { flex: 1; min-width: 0; }
-    .item-text { font-size: 13px; font-weight: 600; word-break: break-word; }
-    .item-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .del-btn {
-      background: transparent; border: 0; color: var(--muted);
-      font-size: 15px; cursor: pointer; padding: 4px 6px;
-    }
-    .subj-card {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 11px; padding: 10px 11px;
-    }
-    .subj-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    }
-    .subj-name { font-size: 14px; font-weight: 700; }
-    .subj-controls {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px;
-      font-size: 12px; color: var(--muted);
-    }
-    .num-mini {
-      width: 56px !important; padding: 5px 6px !important; text-align: center; font-weight: 700;
-    }
-    .cal-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-    .cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
-    .cal-day {
-      min-width: 0; min-height: 62px; overflow: hidden;
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 9px; padding: 5px; cursor: pointer; display: flex; flex-direction: column;
-      justify-content: space-between; font-size: 11px;
-    }
-    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
-    .cal-day.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-    .cal-day.selected { background: #213049; border-color: var(--amber); }
-    .cal-day.active-day { border-bottom: 3px solid var(--green); }
-    .cal-num { font-weight: 700; font-size: 12px; line-height: 1.1; }
-    .cal-tag {
-      font-size: 9px; padding: 1px 4px; border-radius: 4px;
-      background: var(--accent-soft); color: var(--accent);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .cal-tag.exam { background: var(--red-soft); color: var(--red); font-weight: 700; }
-    .cal-stats {
-      font-size: 9px; color: var(--green); font-weight: 600;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    @media (max-width: 560px) {
-      .cal-grid { gap: 3px; }
-      .cal-day { min-height: 54px; padding: 3px; border-radius: 7px; }
-      .cal-num { font-size: 11px; }
-      .cal-tag { font-size: 8px; padding: 1px 2px; }
-      .cal-stats { font-size: 8px; }
-    }
-    .plan-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .plan-pill {
-      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
-    }
-    .plan-pill.active { background: var(--purple-soft); color: var(--purple); border-color: var(--purple); }
-    .timer-display {
-      font-size: 46px; font-weight: 800; text-align: center;
-      font-variant-numeric: tabular-nums; margin: 12px 0; letter-spacing: -0.03em;
-    }
-    .timer-controls { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; margin-bottom: 8px; }
-    .alarm-banner {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--red-soft); border: 1px solid var(--red); color: var(--text);
-      border-radius: 11px; padding: 10px 12px; margin-bottom: 10px;
-    }
-    .alarm-bar {
-      display: flex; justify-content: center; gap: 7px; flex-wrap: wrap;
-      padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border);
-    }
-    .stat-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .stat-box {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px; text-align: center;
-    }
-    .stat-num { font-size: 19px; font-weight: 800; }
-    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .hidden { display: none !important; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(4, 7, 13, 0.8);
-      display: grid; place-items: center; padding: 14px; z-index: 50;
-    }
-    .modal {
-      width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px;
-    }
-    .field { margin-bottom: 11px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    .hint { font-size: 11px; color: var(--muted); line-height: 1.45; margin-top: 4px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>SteadyPG — INI-CET & NEET-PG</title>
+<meta name="description" content="Offline AMOLED consistency, syllabus revision, calendar, focus timer, and Grand Test tracker for INI-CET & NEET-PG.">
+<meta name="theme-color" content="#000000">
+<meta name="background-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SteadyPG">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  --bg: #000000;
+  --surface: #0a0c10;
+  --surface-2: #11141c;
+  --surface-3: #181c27;
+  --border: #1e2330;
+  --border-hi: #2d3548;
+  --text: #f1f5f9;
+  --text-2: #94a3b8;
+  --text-3: #64748b;
+  --accent: #38bdf8;
+  --accent-dim: rgba(56, 189, 248, 0.14);
+  --green: #10b981;
+  --green-dim: rgba(16, 185, 129, 0.15);
+  --violet: #a78bfa;
+  --violet-dim: rgba(167, 139, 250, 0.16);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245, 158, 11, 0.15);
+  --rose: #fb7185;
+  --rose-dim: rgba(251, 113, 133, 0.15);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --nav-h: 64px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: 100%;
+  overscroll-behavior-y: none;
+}
+
+body {
+  padding-top: var(--safe-t);
+  padding-bottom: calc(var(--nav-h) + var(--safe-b) + 18px);
+}
+
+.app-shell {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 14px;
+}
+
+/* Header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 14px;
+  margin: 0 -14px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #080a0e;
+  border: 1px solid var(--border-hi);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-3);
+  display: block;
+  margin-top: -2px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  height: 36px;
+  min-width: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.icon-btn:active { transform: scale(0.96); }
+
+.install-pill {
+  background: var(--accent-dim);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: var(--accent);
+}
+
+/* Cards & Typography */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-2);
+  margin: 0;
+}
+
+.muted { color: var(--text-3); font-size: 12px; }
+.small { font-size: 12px; }
+.tiny { font-size: 11px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.badge-accent { background: var(--accent-dim); color: var(--accent); border-color: rgba(56,189,248,0.28); }
+.badge-green { background: var(--green-dim); color: var(--green); border-color: rgba(16,185,129,0.28); }
+.badge-violet { background: var(--violet-dim); color: var(--violet); border-color: rgba(167,139,250,0.32); }
+.badge-amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(245,158,11,0.3); }
+.badge-rose { background: var(--rose-dim); color: var(--rose); border-color: rgba(251,113,133,0.3); }
+.badge-neutral { background: var(--surface-2); color: var(--text-2); border-color: var(--border); }
+
+/* Buttons & Inputs */
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius-sm);
+  padding: 9px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary {
+  background: var(--accent);
+  color: #020617;
+  border-color: var(--accent);
+}
+.btn-green {
+  background: var(--green);
+  color: #022c22;
+  border-color: var(--green);
+}
+.btn-violet {
+  background: var(--violet-dim);
+  color: var(--violet);
+  border-color: rgba(167,139,250,0.45);
+}
+.btn-danger {
+  background: var(--rose-dim);
+  color: var(--rose);
+  border-color: rgba(251,113,133,0.35);
+}
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.btn-xs {
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: 7px;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  outline: none;
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+}
+input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+.row { display: flex; align-items: center; gap: 8px; }
+.row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.spacer { flex: 1; }
+
+/* Segmented Tabs */
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 3px;
+  gap: 3px;
+  margin-bottom: 12px;
+}
+.seg-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-3);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.seg-btn.active {
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--border-hi);
+}
+
+/* Countdowns */
+.countdown-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.countdown-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 13px;
+  cursor: pointer;
+}
+.countdown-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.countdown-days {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  margin: 2px 0;
+}
+.countdown-date {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* Active Block Strip */
+.active-block-banner {
+  background: linear-gradient(90deg, rgba(56,189,248,0.12), rgba(10,12,16,0.9));
+  border: 1px solid rgba(56,189,248,0.28);
+  border-radius: var(--radius);
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Checklist Items */
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.check-item.done {
+  opacity: 0.62;
+  border-color: rgba(16,185,129,0.25);
+}
+.check-item.gt-plan {
+  border-left: 3px solid var(--violet);
+}
+.check-box {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--border-hi);
+  background: #000;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+  cursor: pointer;
+  color: #022c22;
+}
+.check-item.done .check-box {
+  background: var(--green);
+  border-color: var(--green);
+}
+.check-text {
+  flex: 1;
+  min-width: 0;
+}
+.check-item.done .check-title {
+  text-decoration: line-through;
+  color: var(--text-2);
+}
+.check-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  word-break: break-word;
+}
+.check-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+/* MCQ Quick Counter */
+.counter-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px;
+}
+.counter-val {
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.progress-track {
+  height: 6px;
+  background: var(--surface-3);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* Heatmap */
+.heatmap-wrap {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.heatmap-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 14px);
+  grid-auto-flow: column;
+  grid-auto-columns: 14px;
+  gap: 4px;
+  width: max-content;
+}
+.hm-cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #12151d;
+  border: 1px solid #1b202c;
+  cursor: pointer;
+}
+.hm-cell.l1 { background: #13382c; border-color: #194d3c; }
+.hm-cell.l2 { background: #0d7a57; border-color: #10946a; }
+.hm-cell.l3 { background: #10b981; border-color: #34d399; }
+.hm-cell.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hm-cell.is-today { box-shadow: inset 0 0 0 1px #ffffff88; }
+
+.inspector-box {
+  margin-top: 10px;
+  padding: 11px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border-hi);
+}
+
+/* Calendar */
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-3);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.cal-day {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-height: 52px;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.cal-day.empty {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+.cal-day.selected {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.1);
+}
+.cal-day.today .cal-num {
+  background: var(--accent);
+  color: #020617;
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.cal-day.gt-date {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+.cal-num {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cal-dots {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.dot-green { background: var(--green); }
+.dot-cyan { background: var(--accent); }
+.dot-violet { background: var(--violet); }
+.dot-amber { background: var(--amber); }
+
+/* Focus Timer */
+.timer-display {
+  text-align: center;
+  font-size: 48px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  padding: 14px 0 8px;
+}
+.preset-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.chip {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip.active {
+  background: var(--accent-dim);
+  border-color: rgba(56,189,248,0.5);
+  color: var(--accent);
+}
+.chip.active-green {
+  background: var(--green-dim);
+  border-color: rgba(16,185,129,0.5);
+  color: var(--green);
+}
+.chip.active-violet {
+  background: var(--violet-dim);
+  border-color: rgba(167,139,250,0.5);
+  color: var(--violet);
+}
+
+/* Subjects */
+.sub-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 9px;
+  overflow: hidden;
+}
+.sub-head {
+  padding: 12px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+.sub-cycles {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.cycle-btn {
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-3);
+}
+.cycle-btn.done {
+  background: var(--green-dim);
+  border-color: rgba(16,185,129,0.5);
+  color: var(--green);
+}
+.sub-body {
+  padding: 0 13px 13px;
+  border-top: 1px solid var(--border);
+  background: #07090d;
+}
+
+/* GT Tables & Charts */
+.svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.sub-gt-grid {
+  display: grid;
+  grid-template-columns: 1fr 62px 62px 46px;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.sub-gt-grid input {
+  padding: 5px 6px;
+  font-size: 12px;
+  text-align: center;
+}
+.bar-row {
+  margin-bottom: 8px;
+}
+.bar-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  padding-bottom: var(--safe-b);
+}
+.bottom-nav-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  height: var(--nav-h);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.nav-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 2px;
+}
+.nav-btn.active {
+  color: var(--accent);
+}
+.nav-btn svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.82);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-backdrop.open {
+  display: flex;
+}
+.modal-sheet {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #080a0f;
+  border: 1px solid var(--border-hi);
+  border-bottom: none;
+  border-radius: 20px 20px 0 0;
+  padding: 18px 16px calc(20px + var(--safe-b));
+}
+.field {
+  margin-bottom: 12px;
+}
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 5px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: calc(var(--nav-h) + var(--safe-b) + 14px);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--border-hi);
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  white-space: nowrap;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+@media (min-width: 640px) {
+  .modal-backdrop { align-items: center; }
+  .modal-sheet { border-radius: 18px; border-bottom: 1px solid var(--border-hi); }
+}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <div class="logo">SP</div>
-        <div>
-          <h1>SteadyPG</h1>
-          <small id="todayLabel">Daily Exam Companion</small>
-        </div>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="2 14 6 14 8 10 10 17 13 5 15.5 18 18 11 20 14 22 14"></polyline>
+        </svg>
       </div>
-      <div class="header-actions">
-        <button id="syncPill" class="sync-pill" onclick="openSettings()" title="Cloud Sync Status">
-          <span class="sync-dot"></span>
-          <span id="syncText">Local only</span>
-        </button>
-        <button id="installBtn" class="icon-btn primary hidden">Install</button>
-        <button class="icon-btn" onclick="openSettings()">⚙ Settings</button>
-      </div>
-    </header>
-
-    <div class="tabs">
-      <button class="tab active" data-tab="today" onclick="switchTab('today')">Today</button>
-      <button class="tab" data-tab="subjects" onclick="switchTab('subjects')">Subjects</button>
-      <button class="tab" data-tab="calendar" onclick="switchTab('calendar')">Calendar</button>
-      <button class="tab" data-tab="rev" onclick="switchTab('rev')">Revisions</button>
-      <button class="tab" data-tab="focus" onclick="switchTab('focus')">Focus</button>
-      <button class="tab" data-tab="gts" onclick="switchTab('gts')">GT Log</button>
-    </div>
-
-    <!-- TODAY TAB -->
-    <section id="tab-today">
-      <div class="grid-2">
-        <div class="card clickable" onclick="openSettings()" title="Tap to edit exam date">
-          <div class="card-head">
-            <span class="card-title">INI-CET Countdown</span>
-            <span class="pill" id="inicetDateBadge">Target</span>
-          </div>
-          <div class="countdown-val" id="inicetDays">--d</div>
-          <div class="countdown-sub" id="inicetSub">Tap to edit date</div>
-        </div>
-        <div class="card clickable" onclick="openSettings()" title="Tap to edit exam date">
-          <div class="card-head">
-            <span class="card-title">NEET-PG Countdown</span>
-            <span class="pill green" id="neetDateBadge">Target</span>
-          </div>
-          <div class="countdown-val" id="neetDays">--d</div>
-          <div class="countdown-sub" id="neetSub">Tap to edit date</div>
-        </div>
-      </div>
-
-      <!-- DAILY MCQ & PYQ COUNTERS -->
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">Daily Custom MCQs</span>
-            <span class="pill" id="mcqBadge">0 / 100</span>
-          </div>
-          <div class="counter-big"><span id="mcqTodayVal">0</span> <span style="font-size:13px;color:var(--muted);font-weight:600;">/ <span id="mcqGoalLbl">100</span> MCQs</span></div>
-          <div class="progress-wrap"><div class="progress-fill" id="mcqBar" style="width:0%"></div></div>
-          <div class="counter-controls">
-            <button class="btn sm danger" onclick="adjustCount('mcq', -10)">-10</button>
-            <button class="btn sm danger" onclick="adjustCount('mcq', -1)">-1</button>
-            <button class="btn sm primary" onclick="adjustCount('mcq', 1)">+1</button>
-            <button class="btn sm primary" onclick="adjustCount('mcq', 10)">+10</button>
-            <button class="btn sm primary" onclick="adjustCount('mcq', 25)">+25</button>
-            <input id="mcqExactInput" type="number" min="0" inputmode="numeric" class="num-mini" placeholder="Set" onchange="setExactCount('mcq', this.value); this.value='';" />
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">Daily PYQs (Exact Count)</span>
-            <span class="pill green" id="pyqBadge">0 / 50</span>
-          </div>
-          <div class="counter-big"><span id="pyqTodayVal">0</span> <span style="font-size:13px;color:var(--muted);font-weight:600;">/ <span id="pyqGoalLbl">50</span> PYQs</span></div>
-          <div class="progress-wrap"><div class="progress-fill green" id="pyqBar" style="width:0%"></div></div>
-          <div class="counter-controls">
-            <button class="btn sm danger" onclick="adjustCount('pyq', -10)">-10</button>
-            <button class="btn sm danger" onclick="adjustCount('pyq', -1)">-1</button>
-            <button class="btn sm green" onclick="adjustCount('pyq', 1)">+1</button>
-            <button class="btn sm green" onclick="adjustCount('pyq', 10)">+10</button>
-            <button class="btn sm green" onclick="adjustCount('pyq', 25)">+25</button>
-            <input id="pyqExactInput" type="number" min="0" inputmode="numeric" class="num-mini" placeholder="Exact" onchange="setExactCount('pyq', this.value); this.value='';" />
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Daily Non-Negotiables & Streak</span>
-          <div class="row">
-            <span class="pill amber" id="streakBadge">0d streak</span>
-            <span class="pill" id="bestStreakBadge">Best: 0d</span>
-          </div>
-        </div>
-        <div class="list" id="nonNegList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Today's Study Targets</span>
-          <span class="pill" id="targetProgress">0 / 0</span>
-        </div>
-        <div class="row">
-          <input id="targetInput" placeholder="e.g., CNS Pharmacology + 2019-2026 PYQs" onkeydown="if(event.key==='Enter')addTarget()" />
-          <select id="targetSubject" style="max-width:135px;"></select>
-          <button class="btn primary" onclick="addTarget()">Add</button>
-        </div>
-        <div class="list" id="targetList"></div>
-      </div>
-    </section>
-
-    <!-- SUBJECTS & EDITABLE DURATION TAB -->
-    <section id="tab-subjects" class="hidden">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Flexible Study Duration & Subject Allocation</span>
-          <span class="pill" id="subjTotalBadge">0 / 0 days</span>
-        </div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <div>
-            <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Target 1st-Pass Completion Date (Flexible)</label>
-            <input id="planEndInput" type="date" onchange="updatePlanEndDate(this.value)" />
-          </div>
-          <div>
-            <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Quick Adjust Duration to Exam Timeline</label>
-            <div class="row wrap">
-              <button class="btn sm" onclick="syncEndToExam('inicet')">INI-CET (-21d)</button>
-              <button class="btn sm" onclick="syncEndToExam('neet')">NEET-PG (-21d)</button>
-              <button class="btn sm primary" onclick="autoScaleSubjects()">Auto-Fit Days</button>
-            </div>
-          </div>
-        </div>
-        <div class="hint" id="durationSummaryHint">Adjust any subject's assigned days directly below, or tap Auto-Fit Days if your target exam date moves earlier.</div>
-        <div class="list" id="subjectList"></div>
-      </div>
-    </section>
-
-    <!-- CALENDAR TAB -->
-    <section id="tab-calendar" class="hidden">
-      <div class="card">
-        <div class="cal-header">
-          <button class="btn sm" onclick="shiftMonth(-1)">◀ Prev</button>
-          <strong id="calMonthLabel" style="font-size:15px;">Month Year</strong>
-          <div class="row">
-            <button class="btn sm" onclick="jumpToTodayCal()">Today</button>
-            <button class="btn sm" onclick="shiftMonth(1)">Next ▶</button>
-          </div>
-        </div>
-        <div class="cal-grid">
-          <div class="cal-dow">Sun</div><div class="cal-dow">Mon</div><div class="cal-dow">Tue</div>
-          <div class="cal-dow">Wed</div><div class="cal-dow">Thu</div><div class="cal-dow">Fri</div><div class="cal-dow">Sat</div>
-        </div>
-        <div class="cal-grid" id="calDaysGrid"></div>
-      </div>
-
-      <div class="card" id="calDetailCard">
-        <div class="card-head">
-          <span class="card-title" id="calSelectedTitle">Selected Day Details</span>
-          <span class="pill green" id="calDayStatusBadge">0 MCQs • 0 PYQs</span>
-        </div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <div>
-            <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Scheduled Subject for This Date</label>
-            <div class="row">
-              <select id="calSubjSelect"></select>
-              <button class="btn primary" onclick="saveCalSubject()">Assign</button>
-            </div>
-          </div>
-          <div>
-            <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Day Note / Exam Milestone</label>
-            <div class="row">
-              <input id="calNoteInput" placeholder="e.g., Marrow GT / Medicine Block" onkeydown="if(event.key==='Enter')saveCalNote()" />
-              <button class="btn" onclick="saveCalNote()">Save</button>
-            </div>
-          </div>
-        </div>
-        <div class="stat-bar">
-          <div class="stat-box">
-            <div class="stat-num" id="calDayMcq">0</div>
-            <div class="stat-lbl">Custom MCQs</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num" id="calDayPyq">0</div>
-            <div class="stat-lbl">Exact PYQs</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num" id="calDayFocus">0m</div>
-            <div class="stat-lbl">Focus Logged</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- MULTIPLE REVISION PLANS TAB -->
-    <section id="tab-rev" class="hidden">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Multiple Revision Plans (Cycles)</span>
-          <button class="btn sm purple" onclick="addRevisionPlan()">+ New Plan</button>
-        </div>
-        <div class="plan-tabs" id="revPlanTabs"></div>
-        <div class="row wrap" style="margin-bottom:8px;">
-          <input id="revPlanNameEdit" style="flex:1;min-width:160px;" placeholder="Revision Plan Name" onchange="renameActivePlan(this.value)" />
-          <input id="revPlanDaysEdit" type="number" min="1" inputmode="numeric" class="num-mini" title="Target days for this revision cycle" onchange="updateActivePlanDays(this.value)" />
-          <span style="font-size:12px;color:var(--muted);white-space:nowrap;">target days</span>
-          <button class="btn sm danger" onclick="deleteActivePlan()">Delete Plan</button>
-        </div>
-        <div class="progress-wrap"><div class="progress-fill purple" id="revPlanBar" style="width:0%"></div></div>
-        <div class="hint" id="revPlanStats">0 / 19 subjects completed in this revision cycle</div>
-        <div class="list" id="revSubjectList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Volatile / High-Yield Topic Queue</span>
-          <span class="pill amber" id="revCountBadge">0 due</span>
-        </div>
-        <div class="row">
-          <input id="revTopic" placeholder="Topic to revise (e.g., Nephritic vs Nephrotic)" onkeydown="if(event.key==='Enter')addRevision()" />
-          <select id="revTag" style="max-width:130px;">
-            <option>20th Notebook</option>
-            <option>PYQ Trap</option>
-            <option>Volatile</option>
-            <option>Image/Table</option>
-          </select>
-          <button class="btn primary" onclick="addRevision()">Add</button>
-        </div>
-        <div class="list" id="revList"></div>
-      </div>
-    </section>
-
-    <!-- FOCUS TAB -->
-    <section id="tab-focus" class="hidden">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Deep Study Timer</span>
-          <span class="pill" id="timerModeBadge">45m Focus</span>
-        </div>
-
-        <div id="alarmBanner" class="alarm-banner hidden">
-          <span id="alarmBannerText" style="font-size:13px;font-weight:700;">Time's up! Focus block logged.</span>
-          <button class="btn danger" onclick="stopAlarm()">Stop Alarm</button>
-        </div>
-
-        <div class="timer-display" id="timerDisplay">45:00</div>
-
-        <div class="timer-controls">
-          <button class="btn primary" id="timerStartBtn" onclick="toggleTimer()">Start</button>
-          <button class="btn" onclick="resetTimer()">Reset</button>
-        </div>
-
-        <div class="timer-controls">
-          <button class="btn sm danger" onclick="adjustTimerMins(-5)">-5m</button>
-          <button class="btn sm" onclick="setPreset(30)">30m</button>
-          <button class="btn sm" onclick="setPreset(45)">45m</button>
-          <button class="btn sm" onclick="setPreset(60)">60m</button>
-          <button class="btn sm green" onclick="adjustTimerMins(5)">+5m</button>
-        </div>
-
-        <div class="alarm-bar">
-          <button class="btn sm" id="alarmToggleBtn" onclick="toggleAlarmSound()">Alarm: ON</button>
-          <button class="btn sm" onclick="testAlarm()">Test Sound</button>
-          <button class="btn sm" id="notifBtn" onclick="requestNotifPermission()">Allow Alerts</button>
-        </div>
-        <div class="hint" style="text-align:center;">Keep SteadyPG visible on screen (Wake Lock keeps screen active while running) or enable Alerts so the chime rings on time.</div>
-
-        <div class="stat-bar">
-          <div class="stat-box">
-            <div class="stat-num" id="focusMinsToday">0m</div>
-            <div class="stat-lbl">Logged Today</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num" id="focusBlocksToday">0</div>
-            <div class="stat-lbl">Blocks Today</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num" id="focusTotalHours">0.0h</div>
-            <div class="stat-lbl">All-Time Hours</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- GT LOG TAB -->
-    <section id="tab-gts" class="hidden">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Log Grand Test / Mock</span>
-          <span class="pill green" id="gtBestBadge">Best: --</span>
-        </div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <input id="gtName" placeholder="Test name (e.g., Marrow GT 14)" />
-          <input id="gtDate" type="date" />
-        </div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <input id="gtCorrect" type="number" min="0" inputmode="numeric" placeholder="Correct (e.g., 138)" />
-          <input id="gtWrong" type="number" min="0" inputmode="numeric" placeholder="Wrong (e.g., 46)" />
-        </div>
-        <div class="row">
-          <input id="gtNotes" placeholder="Key takeaway / weak subjects" onkeydown="if(event.key==='Enter')addGT()" />
-          <button class="btn primary" onclick="addGT()">Save GT</button>
-        </div>
-        <div class="list" id="gtList"></div>
-      </div>
-    </section>
-  </div>
-
-  <!-- SETTINGS MODAL -->
-  <div id="settingsModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeSettings()">
-    <div class="modal">
-      <div class="card-head">
-        <span class="card-title">Settings, Exam Dates & Cloud Sync</span>
-        <button class="del-btn" onclick="closeSettings()">✕</button>
-      </div>
-
-      <div class="field">
-        <label>GitHub Gist Auto-Sync Token (gist scope only)</label>
-        <div class="row">
-          <input id="ghTokenInput" type="password" placeholder="ghp_..." />
-          <button class="btn primary" onclick="saveSyncToken()">Connect</button>
-        </div>
-        <div class="hint" id="syncDetailHint">Not connected. Paste your GitHub token once on each device to auto-sync via a private Gist.</div>
-        <div class="row" style="margin-top:8px;">
-          <button class="btn" onclick="syncNow(true)">↻ Sync Now</button>
-          <button class="btn danger" onclick="disconnectSync()">Disconnect</button>
-        </div>
-      </div>
-
-      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
-
-      <div class="grid-2">
-        <div class="field">
-          <label>INI-CET Exam Date (Editable)</label>
-          <input id="inicetInput" type="date" />
-        </div>
-        <div class="field">
-          <label>NEET-PG Exam Date (Editable)</label>
-          <input id="neetInput" type="date" />
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label>Daily Custom MCQ Goal</label>
-          <input id="mcqGoalInput" type="number" min="1" inputmode="numeric" />
-        </div>
-        <div class="field">
-          <label>Daily Exact PYQ Goal</label>
-          <input id="pyqGoalInput" type="number" min="1" inputmode="numeric" />
-        </div>
-      </div>
-      <div class="field">
-        <label>Daily Non-Negotiables (one per line)</label>
-        <textarea id="nonNegInput" rows="3"></textarea>
-      </div>
-      <button class="btn green" style="width:100%;margin-bottom:12px;" onclick="saveExamSettings()">Save Exam & Target Settings</button>
-
-      <div class="card-head" style="margin-top:6px;">
-        <span class="card-title">Manual JSON Backup</span>
-      </div>
-      <div class="row">
-        <button class="btn" style="flex:1;" onclick="exportJSON()">Export JSON</button>
-        <button class="btn" style="flex:1;" onclick="document.getElementById('importFile').click()">Import JSON</button>
-        <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+      <div>
+        <div class="brand-title">SteadyPG</div>
+        <span class="brand-sub" id="headerDateLabel"></span>
       </div>
     </div>
+    <div class="topbar-actions">
+      <button id="pwaInstallBtn" class="icon-btn install-pill" style="display:none" title="Install Full-Screen App">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Install
+      </button>
+      <button id="settingsBtn" class="icon-btn" aria-label="Settings">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-today" class="tab-panel active"></section>
+    <section id="tab-calendar" class="tab-panel"></section>
+    <section id="tab-focus" class="tab-panel"></section>
+    <section id="tab-subjects" class="tab-panel"></section>
+    <section id="tab-gts" class="tab-panel"></section>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="Primary Navigation">
+  <div class="bottom-nav-inner">
+    <button class="nav-btn active" data-tab="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Today</span>
+    </button>
+    <button class="nav-btn" data-tab="calendar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Calendar</span>
+    </button>
+    <button class="nav-btn" data-tab="focus">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
+      <span>Focus</span>
+    </button>
+    <button class="nav-btn" data-tab="subjects">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Subjects</span>
+    </button>
+    <button class="nav-btn" data-tab="gts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>GTs</span>
+    </button>
   </div>
+</nav>
 
-  <script>
-    const STORAGE_KEY = 'steadypg_data_v2';
-    const SYNC_KEY = 'steadypg_gh_sync_v1';
-    const GIST_FILENAME = 'steadypg-sync.json';
-    const GIST_DESC = 'SteadyPG Automatic Cloud Sync Data';
+<div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-sheet" id="settingsSheet"></div>
+</div>
 
-    const SUBJECT_DEFAULTS = [
-      { name: 'Medicine', days: 14 },
-      { name: 'Surgery', days: 12 },
-      { name: 'OBG', days: 10 },
-      { name: 'Pathology', days: 9 },
-      { name: 'Pharmacology', days: 8 },
-      { name: 'PSM', days: 8 },
-      { name: 'Microbiology', days: 7 },
-      { name: 'Anatomy', days: 7 },
-      { name: 'Physiology', days: 6 },
-      { name: 'Biochemistry', days: 6 },
-      { name: 'Pediatrics', days: 6 },
-      { name: 'Orthopedics', days: 4 },
-      { name: 'Ophthalmology', days: 4 },
-      { name: 'ENT', days: 4 },
-      { name: 'FMT', days: 4 },
-      { name: 'Psychiatry', days: 3 },
-      { name: 'Dermatology', days: 3 },
-      { name: 'Radiology', days: 3 },
-      { name: 'Anesthesia', days: 3 }
-    ];
+<div id="toast" class="toast"></div>
 
-    const todayStr = () => {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'steadypg_v1_state';
+
+  const DEFAULT_SUBJECTS = [
+    { id: 'anat', name: 'Anatomy', short: 'Anat', group: 'Pre', days: { r0: 6, r1: 3, r2: 2, r3: 1 } },
+    { id: 'phys', name: 'Physiology', short: 'Physio', group: 'Pre', days: { r0: 5, r1: 3, r2: 1, r3: 1 } },
+    { id: 'bioc', name: 'Biochemistry', short: 'Biochem', group: 'Pre', days: { r0: 4, r1: 2, r2: 1, r3: 1 } },
+    { id: 'path', name: 'Pathology', short: 'Patho', group: 'Para', days: { r0: 7, r1: 4, r2: 2, r3: 1 } },
+    { id: 'phar', name: 'Pharmacology', short: 'Pharma', group: 'Para', days: { r0: 7, r1: 4, r2: 2, r3: 1 } },
+    { id: 'micr', name: 'Microbiology', short: 'Micro', group: 'Para', days: { r0: 5, r1: 3, r2: 2, r3: 1 } },
+    { id: 'fmt',  name: 'Forensic Medicine', short: 'FMT', group: 'Para', days: { r0: 2, r1: 1, r2: 1, r3: 1 } },
+    { id: 'psm',  name: 'Community Medicine (PSM)', short: 'PSM', group: 'Para', days: { r0: 6, r1: 3, r2: 2, r3: 1 } },
+    { id: 'med',  name: 'Medicine', short: 'Med', group: 'Clinical', days: { r0: 10, r1: 5, r2: 3, r3: 1 } },
+    { id: 'surg', name: 'Surgery', short: 'Surg', group: 'Clinical', days: { r0: 8, r1: 4, r2: 2, r3: 1 } },
+    { id: 'obg',  name: 'OBG', short: 'OBG', group: 'Clinical', days: { r0: 7, r1: 4, r2: 2, r3: 1 } },
+    { id: 'peds', name: 'Pediatrics', short: 'Peds', group: 'Clinical', days: { r0: 4, r1: 2, r2: 1, r3: 1 } },
+    { id: 'opht', name: 'Ophthalmology', short: 'Ophthal', group: 'Clinical', days: { r0: 3, r1: 2, r2: 1, r3: 1 } },
+    { id: 'ent',  name: 'ENT', short: 'ENT', group: 'Clinical', days: { r0: 3, r1: 2, r2: 1, r3: 1 } },
+    { id: 'orth', name: 'Orthopedics', short: 'Ortho', group: 'Clinical', days: { r0: 3, r1: 2, r2: 1, r3: 1 } },
+    { id: 'derm', name: 'Dermatology', short: 'Derm', group: 'Clinical', days: { r0: 2, r1: 1, r2: 1, r3: 1 } },
+    { id: 'psyc', name: 'Psychiatry', short: 'Psych', group: 'Clinical', days: { r0: 2, r1: 1, r2: 1, r3: 1 } },
+    { id: 'rad',  name: 'Radiology', short: 'Radio', group: 'Clinical', days: { r0: 2, r1: 1, r2: 1, r3: 1 } },
+    { id: 'anes', name: 'Anesthesia', short: 'Anesth', group: 'Clinical', days: { r0: 2, r1: 1, r2: 1, r3: 1 } }
+  ];
+
+  const PHASES = [
+    { key: 'r0', label: '1st Read', short: '1st' },
+    { key: 'r1', label: 'Revision 1', short: 'R1' },
+    { key: 'r2', label: 'Revision 2', short: 'R2' },
+    { key: 'r3', label: 'Revision 3', short: 'R3' }
+  ];
+
+  const MISTAKE_CATS = [
+    { key: 'silly', label: 'Silly / Reading Error', color: '#f59e0b' },
+    { key: 'recall', label: 'Recall / Memory Gap', color: '#38bdf8' },
+    { key: 'concept', label: 'Concept Gap', color: '#fb7185' },
+    { key: 'guess50', label: '50-50 Guess / Overthinking', color: '#a78bfa' },
+    { key: 'time', label: 'Time Pressure', color: '#94a3b8' }
+  ];
+
+  // Local timezone-safe date helpers (critical for IST / non-UTC zones)
+  function toDateKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+  function parseKey(key) {
+    if (!key) return null;
+    const [y, m, d] = key.split('-').map(Number);
+    if (!y || !m || !d) return null;
+    return new Date(y, m - 1, d);
+  }
+  function todayKey() { return toDateKey(new Date()); }
+  function addDays(key, n) {
+    const d = parseKey(key) || new Date();
+    d.setDate(d.getDate() + n);
+    return toDateKey(d);
+  }
+  function diffDays(fromKey, toKey) {
+    const a = parseKey(fromKey);
+    const b = parseKey(toKey);
+    if (!a || !b) return null;
+    return Math.round((b.getTime() - a.getTime()) / 86400000);
+  }
+  function fmtDateShort(key) {
+    const d = parseKey(key);
+    if (!d) return 'TBD';
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  }
+  function fmtDateFull(key) {
+    const d = parseKey(key);
+    if (!d) return 'Not set';
+    return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function nextMay22() {
+    const now = new Date();
+    let y = now.getFullYear();
+    const target = new Date(y, 4, 22);
+    if (target < new Date(now.getFullYear(), now.getMonth(), now.getDate())) y += 1;
+    return `${y}-05-22`;
+  }
+
+  function makeDefaultState() {
+    const subs = {};
+    DEFAULT_SUBJECTS.forEach(s => {
+      subs[s.id] = {
+        cycles: { r0: false, r1: false, r2: false, r3: false },
+        days: { ...s.days },
+        weakTopics: [],
+        notes: ''
+      };
+    });
+    return {
+      version: 1,
+      settings: {
+        inicetDate: nextMay22(),
+        neetDate: '',
+        nonNegLabels: [
+          'Daily MCQs / PYQ block',
+          'Core Revision / Reading block',
+          'Review mistakes & weak topics'
+        ],
+        consistentThreshold: 2,
+        dailyMcqTarget: 100,
+        dailyHoursTarget: 8
+      },
+      days: {},
+      targets: [], // { id, date, subjectId, topic, phase, done, isGtPlan }
+      blocks: [],  // { id, subjectId, phase, startDate, days }
+      sessions: [], // { id, date, subjectId, mins, note, ts }
+      subjects: subs,
+      gts: [], // { id, date, title, exam, correct, incorrect, unattempted, score, accuracy, negMarks, subjects, mistakes, notes }
+      nextGt: {
+        date: addDays(todayKey(), 14),
+        exam: 'inicet',
+        targetScore: 135,
+        focusSubjects: ['path', 'phar', 'med'],
+        strategyNote: ''
+      },
+      timer: {
+        mode: 'block',
+        blockMins: 50,
+        running: false,
+        startTs: null,
+        elapsedMs: 0,
+        subjectId: 'general'
+      }
     };
+  }
 
-    const defaultRevisionPlans = () => ([
-      { id: 'rev1', name: '1st Revision (Full Notes + PYQs)', targetDays: 45, completed: {} },
-      { id: 'rev2', name: '2nd Revision (Rapid Revision)', targetDays: 25, completed: {} },
-      { id: 'rev3', name: '3rd Revision (20th Notebook / Volatile)', targetDays: 12, completed: {} }
-    ]);
+  function loadState() {
+    const base = makeDefaultState();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return base;
+      const parsed = JSON.parse(raw);
+      return mergeState(base, parsed);
+    } catch (e) {
+      return base;
+    }
+  }
 
-    const defaultState = () => ({
-      updatedAt: Date.now(),
-      inicetDate: '2027-05-16',
-      neetDate: '2027-07-18',
-      planEndDate: '2027-04-05',
-      dailyMcqGoal: 100,
-      dailyPyqGoal: 50,
-      alarmEnabled: true,
-      nonNegotiables: [
-        'Complete daily Custom MCQ block + review errors',
-        'Log exact daily PYQ target',
-        '30 min volatile / 20th Notebook revision'
-      ],
-      dailyChecks: {},
-      dailyMcqs: {},
-      dailyPyqs: {},
-      subjects: SUBJECT_DEFAULTS.map((s, idx) => ({
-        id: 'subj_' + idx,
-        name: s.name,
-        assignedDays: s.days,
-        completedDays: 0,
-        status: 'Pending'
-      })),
-      revisionPlans: defaultRevisionPlans(),
-      activePlanId: 'rev1',
-      calendarSchedule: {},
-      calendarNotes: {},
-      targets: [],
-      focusMinutesByDay: {},
-      focusBlocksByDay: {},
-      gts: [],
-      revisions: []
+  function mergeState(base, parsed) {
+    if (!parsed || typeof parsed !== 'object') return base;
+    const out = { ...base, ...parsed };
+    out.settings = { ...base.settings, ...(parsed.settings || {}) };
+    if (!Array.isArray(out.settings.nonNegLabels) || out.settings.nonNegLabels.length !== 3) {
+      out.settings.nonNegLabels = [...base.settings.nonNegLabels];
+    }
+    out.days = parsed.days && typeof parsed.days === 'object' ? parsed.days : {};
+    out.targets = Array.isArray(parsed.targets) ? parsed.targets : [];
+    out.blocks = Array.isArray(parsed.blocks) ? parsed.blocks : [];
+    out.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+    out.gts = Array.isArray(parsed.gts) ? parsed.gts : [];
+    out.nextGt = { ...base.nextGt, ...(parsed.nextGt || {}) };
+    if (!Array.isArray(out.nextGt.focusSubjects)) out.nextGt.focusSubjects = [];
+    out.timer = { ...base.timer, ...(parsed.timer || {}) };
+    out.subjects = { ...base.subjects };
+    if (parsed.subjects && typeof parsed.subjects === 'object') {
+      DEFAULT_SUBJECTS.forEach(s => {
+        const ps = parsed.subjects[s.id] || {};
+        out.subjects[s.id] = {
+          cycles: { ...base.subjects[s.id].cycles, ...(ps.cycles || {}) },
+          days: { ...base.subjects[s.id].days, ...(ps.days || {}) },
+          weakTopics: Array.isArray(ps.weakTopics) ? ps.weakTopics : [],
+          notes: typeof ps.notes === 'string' ? ps.notes : ''
+        };
+      });
+    }
+    return out;
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast('Storage full — export a JSON backup');
+    }
+  }
+
+  // Ephemeral UI state
+  const ui = {
+    activeTab: 'today',
+    heatmapDate: todayKey(),
+    calSubTab: 'month', // 'month' | 'builder'
+    calMonth: new Date().getMonth(),
+    calYear: new Date().getFullYear(),
+    calSelectedDate: todayKey(),
+    builderPreSub: 'anat',
+    subFilter: 'All',
+    expandedSub: null,
+    gtSubTab: 'log', // 'log' | 'plan'
+    gtExamFilter: 'all',
+    gtMetric: 'score', // 'score' | 'accuracy' | 'negMarks'
+    gtSelectedId: null,
+    gtFormOpen: false,
+    gtSubBreakdownOpen: false,
+    gtFormExam: 'inicet',
+    gtExpandedId: null
+  };
+
+  function getDay(key) {
+    if (!state.days[key]) {
+      state.days[key] = { nonNeg: [false, false, false], mcqs: 0, pyqs: 0 };
+    }
+    const d = state.days[key];
+    if (!Array.isArray(d.nonNeg) || d.nonNeg.length !== 3) d.nonNeg = [false, false, false];
+    if (typeof d.mcqs !== 'number') d.mcqs = 0;
+    if (typeof d.pyqs !== 'number') d.pyqs = 0;
+    return d;
+  }
+
+  function getDayStats(key) {
+    const d = state.days[key];
+    const nonNegCount = d && Array.isArray(d.nonNeg) ? d.nonNeg.filter(Boolean).length : 0;
+    const mcqs = d ? (d.mcqs || 0) : 0;
+    const pyqs = d ? (d.pyqs || 0) : 0;
+    const dayTargets = state.targets.filter(t => t.date === key);
+    const doneTargets = dayTargets.filter(t => t.done).length;
+    const mins = state.sessions.filter(s => s.date === key).reduce((a, b) => a + (b.mins || 0), 0);
+    const thresh = Math.max(1, Math.min(3, Number(state.settings.consistentThreshold) || 2));
+    const isConsistent = nonNegCount >= thresh;
+    let level = 0;
+    if (nonNegCount >= 3) level = 3;
+    else if (isConsistent) level = 2;
+    else if (nonNegCount > 0 || mcqs > 0 || pyqs > 0 || doneTargets > 0 || mins > 0) level = 1;
+    return { nonNegCount, mcqs, pyqs, dayTargets, doneTargets, mins, isConsistent, level };
+  }
+
+  function computeStreaks() {
+    const tk = todayKey();
+    let current = 0;
+    let cursor = getDayStats(tk).isConsistent ? tk : addDays(tk, -1);
+    while (getDayStats(cursor).isConsistent && current < 1000) {
+      current++;
+      cursor = addDays(cursor, -1);
+    }
+    const allDates = new Set(Object.keys(state.days));
+    let best = current;
+    const sorted = Array.from(allDates).sort();
+    let run = 0;
+    let prev = null;
+    for (const k of sorted) {
+      if (getDayStats(k).isConsistent) {
+        if (prev && diffDays(prev, k) === 1) run++;
+        else run = 1;
+        if (run > best) best = run;
+        prev = k;
+      } else {
+        run = 0;
+        prev = null;
+      }
+    }
+    return { current, best };
+  }
+
+  function getSubInfo(id) {
+    if (id === 'general') return { id: 'general', name: 'General / Mixed', short: 'Mixed', group: 'All' };
+    return DEFAULT_SUBJECTS.find(s => s.id === id) || { id, name: id, short: id, group: '' };
+  }
+
+  function getPhaseLabel(p) {
+    const found = PHASES.find(x => x.key === p);
+    return found ? found.short : p;
+  }
+
+  function getActiveBlocksForDate(key) {
+    return state.blocks.filter(b => {
+      const end = addDays(b.startDate, Math.max(1, Number(b.days) || 1) - 1);
+      return key >= b.startDate && key <= end;
+    });
+  }
+
+  function subjectOptionsHtml(selectedId, includeGeneral = true) {
+    let html = includeGeneral ? `<option value="general" ${selectedId === 'general' ? 'selected' : ''}>General / Mixed</option>` : '';
+    ['Pre', 'Para', 'Clinical'].forEach(grp => {
+      html += `<optgroup label="${grp}-Clinical">`;
+      DEFAULT_SUBJECTS.filter(s => s.group === grp).forEach(s => {
+        html += `<option value="${s.id}" ${selectedId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`;
+      });
+      html += `</optgroup>`;
+    });
+    return html;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // ==================== TAB 1: TODAY ====================
+  function renderToday() {
+    const tk = todayKey();
+    const day = getDay(tk);
+    const stats = getDayStats(tk);
+    const streaks = computeStreaks();
+    const iniDays = diffDays(tk, state.settings.inicetDate);
+    const neetDays = state.settings.neetDate ? diffDays(tk, state.settings.neetDate) : null;
+    const activeBlocks = getActiveBlocksForDate(tk);
+
+    const todayTargets = state.targets.filter(t => t.date === tk);
+    const doneCount = todayTargets.filter(t => t.done).length;
+    const totalMcq = day.mcqs + day.pyqs;
+    const mcqTarget = Number(state.settings.dailyMcqTarget) || 100;
+    const mcqPct = Math.min(100, Math.round((totalMcq / mcqTarget) * 100));
+
+    let html = `
+      <div class="countdown-grid">
+        <div class="countdown-card" data-open-settings="1">
+          <div class="countdown-label">
+            <span>INI-CET</span>
+            <span class="badge badge-accent">Target</span>
+          </div>
+          <div class="countdown-days" style="color:var(--accent)">${iniDays !== null ? (iniDays >= 0 ? iniDays + 'd' : 'Done') : 'Set'}</div>
+          <div class="countdown-date">${state.settings.inicetDate ? fmtDateFull(state.settings.inicetDate) : 'Tap to set date'}</div>
+        </div>
+        <div class="countdown-card" data-open-settings="1">
+          <div class="countdown-label">
+            <span>NEET-PG</span>
+            <span class="badge badge-neutral">${neetDays !== null ? 'Target' : 'TBD'}</span>
+          </div>
+          <div class="countdown-days" style="color:${neetDays !== null ? 'var(--violet)' : 'var(--text-3)'}">${neetDays !== null ? (neetDays >= 0 ? neetDays + 'd' : 'Done') : 'TBD'}</div>
+          <div class="countdown-date">${state.settings.neetDate ? fmtDateFull(state.settings.neetDate) : 'Tap to set date'}</div>
+        </div>
+      </div>
+    `;
+
+    if (activeBlocks.length > 0) {
+      const b = activeBlocks[0];
+      const sub = getSubInfo(b.subjectId);
+      const dayNum = (diffDays(b.startDate, tk) || 0) + 1;
+      html += `
+        <div class="active-block-banner">
+          <div>
+            <div class="tiny" style="color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em">Active Calendar Block</div>
+            <div style="font-weight:700;font-size:14px;margin-top:2px">${esc(sub.name)} <span class="badge badge-accent" style="margin-left:4px">${getPhaseLabel(b.phase)}</span></div>
+            <div class="tiny muted">Day ${dayNum} of ${b.days}${activeBlocks.length > 1 ? ` (+${activeBlocks.length - 1} more)` : ''}</div>
+          </div>
+          <button class="btn btn-xs" data-goto-tab="calendar">Calendar →</button>
+        </div>
+      `;
+    }
+
+    // Today's Study Targets (Subject & Topic-wise + synced GT Plan)
+    html += `
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Today's Study Targets</h2>
+          <span class="badge ${todayTargets.length && doneCount === todayTargets.length ? 'badge-green' : 'badge-neutral'}">${doneCount}/${todayTargets.length} done</span>
+        </div>
+        <div>
+          ${todayTargets.length === 0 ? `<div class="muted" style="padding:6px 2px 10px">No subject/topic targets added for today yet. Add one below or build a Next GT Plan.</div>` : todayTargets.map(t => {
+            const sub = getSubInfo(t.subjectId);
+            return `
+              <div class="check-item ${t.done ? 'done' : ''} ${t.isGtPlan ? 'gt-plan' : ''}">
+                <button class="check-box" data-toggle-target="${t.id}" aria-label="Toggle target">
+                  ${t.done ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </button>
+                <div class="check-text">
+                  <div class="check-title">${esc(t.topic)}</div>
+                  <div class="check-meta">
+                    <span class="badge badge-neutral">${esc(sub.short)}</span>
+                    ${t.phase ? `<span class="badge badge-accent">${getPhaseLabel(t.phase)}</span>` : ''}
+                    ${t.isGtPlan ? `<span class="badge badge-violet">GT Plan</span>` : ''}
+                  </div>
+                </div>
+                <button class="btn btn-xs" data-del-target="${t.id}" style="border:none;background:transparent;color:var(--text-3)" aria-label="Delete">✕</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <form id="todayTargetForm" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--border)">
+          <div class="grid-2" style="margin-bottom:7px">
+            <select id="ttSubject">${subjectOptionsHtml(activeBlocks[0]?.subjectId || 'general')}</select>
+            <select id="ttPhase">
+              ${PHASES.map(p => `<option value="${p.key}" ${activeBlocks[0]?.phase === p.key ? 'selected' : ''}>${p.label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="row">
+            <input id="ttTopic" type="text" placeholder="Topic target (e.g., Renal physiology PYQs)" required>
+            <button type="submit" class="btn btn-primary" style="flex-shrink:0">+ Add</button>
+          </div>
+        </form>
+      </div>
+    `;
+
+    // Daily Non-Negotiables
+    html += `
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Daily Non-Negotiables</h2>
+          <span class="badge ${stats.isConsistent ? 'badge-green' : 'badge-amber'}">
+            ${stats.isConsistent ? 'Consistent Day ✓' : `${stats.nonNegCount}/${state.settings.consistentThreshold} needed`}
+          </span>
+        </div>
+        ${state.settings.nonNegLabels.map((lbl, idx) => {
+          const checked = !!day.nonNeg[idx];
+          return `
+            <div class="check-item ${checked ? 'done' : ''}" data-toggle-nn="${tk}|${idx}" style="cursor:pointer">
+              <div class="check-box">
+                ${checked ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+              </div>
+              <div class="check-text">
+                <div class="check-title">${esc(lbl)}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+        <div class="row" style="margin-top:10px;justify-content:space-between">
+          <span class="small muted">Streak: <strong style="color:var(--green)">${streaks.current}d</strong> • Best: <strong style="color:var(--text)">${streaks.best}d</strong></span>
+          <span class="small muted">Focus today: <strong style="color:var(--accent)">${fmtMins(stats.mins)}</strong></span>
+        </div>
+      </div>
+    `;
+
+    // Daily MCQ & PYQ Quick Log
+    html += `
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Daily MCQ & PYQ Log</h2>
+          <span class="badge badge-accent">${totalMcq} / ${mcqTarget} Qs</span>
+        </div>
+        <div class="grid-2">
+          <div class="counter-box">
+            <div class="tiny muted">MCQs</div>
+            <div class="counter-val">${day.mcqs}</div>
+            <div class="row-wrap" style="margin-top:8px;gap:5px">
+              <button class="btn btn-xs" data-add-q="mcqs|10">+10</button>
+              <button class="btn btn-xs" data-add-q="mcqs|25">+25</button>
+              <button class="btn btn-xs" data-add-q="mcqs|50">+50</button>
+              <button class="btn btn-xs" data-add-q="mcqs|-10">-10</button>
+            </div>
+          </div>
+          <div class="counter-box">
+            <div class="tiny muted">PYQs</div>
+            <div class="counter-val" style="color:var(--violet)">${day.pyqs}</div>
+            <div class="row-wrap" style="margin-top:8px;gap:5px">
+              <button class="btn btn-xs" data-add-q="pyqs|10">+10</button>
+              <button class="btn btn-xs" data-add-q="pyqs|25">+25</button>
+              <button class="btn btn-xs" data-add-q="pyqs|50">+50</button>
+              <button class="btn btn-xs" data-add-q="pyqs|-10">-10</button>
+            </div>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${mcqPct}%;background:${mcqPct >= 100 ? 'var(--green)' : 'var(--accent)'}"></div></div>
+      </div>
+    `;
+
+    // 12-Week Consistency Heatmap (84 days)
+    const cells = [];
+    for (let i = 83; i >= 0; i--) {
+      const k = addDays(tk, -i);
+      const st = getDayStats(k);
+      cells.push(`<div class="hm-cell ${st.level ? 'l' + st.level : ''} ${k === ui.heatmapDate ? 'selected' : ''} ${k === tk ? 'is-today' : ''}" data-hm-date="${k}" title="${k}: ${st.nonNegCount}/3"></div>`);
+    }
+    const inspKey = ui.heatmapDate || tk;
+    const inspDay = state.days[inspKey] || { nonNeg: [false, false, false], mcqs: 0, pyqs: 0 };
+    const inspStats = getDayStats(inspKey);
+
+    html += `
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">12-Week Consistency Heatmap</h2>
+          <span class="tiny muted">Tap any day to inspect / backfill</span>
+        </div>
+        <div class="heatmap-wrap">
+          <div class="heatmap-grid">${cells.join('')}</div>
+        </div>
+        <div class="inspector-box">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <strong class="small">${fmtDateFull(inspKey)}${inspKey === tk ? ' (Today)' : ''}</strong>
+            <span class="badge ${inspStats.isConsistent ? 'badge-green' : 'badge-neutral'}">${inspStats.isConsistent ? 'Consistent' : inspStats.nonNegCount + '/3'}</span>
+          </div>
+          <div class="row-wrap" style="gap:6px;margin-bottom:8px">
+            ${state.settings.nonNegLabels.map((lbl, idx) => `
+              <button class="chip ${inspDay.nonNeg?.[idx] ? 'active-green' : ''}" data-toggle-nn="${inspKey}|${idx}">
+                ${inspDay.nonNeg?.[idx] ? '✓ ' : ''}${esc(lbl.slice(0, 22))}${lbl.length > 22 ? '…' : ''}
+              </button>
+            `).join('')}
+          </div>
+          <div class="row" style="justify-content:space-between;font-size:12px;color:var(--text-2)">
+            <span>MCQs: <strong>${inspDay.mcqs || 0}</strong> • PYQs: <strong>${inspDay.pyqs || 0}</strong> • Focus: <strong>${fmtMins(inspStats.mins)}</strong></span>
+            <span>Targets: <strong>${inspStats.doneTargets}/${inspStats.dayTargets.length}</strong></span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const el = document.getElementById('tab-today');
+    el.innerHTML = html;
+
+    el.querySelectorAll('[data-open-settings]').forEach(x => x.addEventListener('click', openSettings));
+    el.querySelectorAll('[data-goto-tab]').forEach(x => x.addEventListener('click', () => switchTab(x.dataset.gotoTab)));
+    el.querySelectorAll('[data-toggle-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = state.targets.find(x => x.id === btn.dataset.toggleTarget);
+        if (t) { t.done = !t.done; saveState(); renderToday(); }
+      });
+    });
+    el.querySelectorAll('[data-del-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.targets = state.targets.filter(x => x.id !== btn.dataset.delTarget);
+        saveState(); renderToday();
+      });
+    });
+    el.querySelector('#todayTargetForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const topic = el.querySelector('#ttTopic').value.trim();
+      if (!topic) return;
+      state.targets.push({
+        id: uid(),
+        date: tk,
+        subjectId: el.querySelector('#ttSubject').value,
+        phase: el.querySelector('#ttPhase').value,
+        topic,
+        done: false,
+        isGtPlan: false
+      });
+      saveState(); renderToday(); showToast('Target added for today');
+    });
+    el.querySelectorAll('[data-toggle-nn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [dk, idxStr] = btn.dataset.toggleNn.split('|');
+        const idx = Number(idxStr);
+        const d = getDay(dk);
+        d.nonNeg[idx] = !d.nonNeg[idx];
+        saveState(); renderToday();
+      });
+    });
+    el.querySelectorAll('[data-add-q]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [field, deltaStr] = btn.dataset.addQ.split('|');
+        const d = getDay(tk);
+        d[field] = Math.max(0, (d[field] || 0) + Number(deltaStr));
+        saveState(); renderToday();
+      });
+    });
+    el.querySelectorAll('[data-hm-date]').forEach(cell => {
+      cell.addEventListener('click', () => {
+        ui.heatmapDate = cell.dataset.hmDate;
+        renderToday();
+      });
+    });
+  }
+
+  // ==================== TAB 2: CALENDAR ====================
+  function renderCalendar() {
+    let html = `
+      <div class="seg">
+        <button class="seg-btn ${ui.calSubTab === 'month' ? 'active' : ''}" data-calsub="month">Month View</button>
+        <button class="seg-btn ${ui.calSubTab === 'builder' ? 'active' : ''}" data-calsub="builder">Schedule Builder</button>
+      </div>
+    `;
+
+    if (ui.calSubTab === 'month') {
+      const y = ui.calYear, m = ui.calMonth;
+      const firstDow = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const monthName = new Date(y, m, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      const tk = todayKey();
+      const gtDates = new Set(state.gts.map(g => g.date));
+      if (state.nextGt.date) gtDates.add(state.nextGt.date);
+
+      let cells = '';
+      for (let i = 0; i < firstDow; i++) cells += `<div class="cal-day empty"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const st = getDayStats(key);
+        const hasBlock = getActiveBlocksForDate(key).length > 0;
+        const hasGtPlan = state.targets.some(t => t.date === key && t.isGtPlan);
+        const isGt = gtDates.has(key);
+        cells += `
+          <div class="cal-day ${key === ui.calSelectedDate ? 'selected' : ''} ${key === tk ? 'today' : ''} ${isGt ? 'gt-date' : ''}" data-cal-day="${key}">
+            <span class="cal-num">${d}</span>
+            <div class="cal-dots">
+              ${st.isConsistent ? '<span class="dot dot-green"></span>' : ''}
+              ${hasBlock ? '<span class="dot dot-cyan"></span>' : ''}
+              ${hasGtPlan ? '<span class="dot dot-violet"></span>' : ''}
+              ${isGt ? '<span class="dot dot-amber"></span>' : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      const sel = ui.calSelectedDate;
+      const selBlocks = getActiveBlocksForDate(sel);
+      const selTargets = state.targets.filter(t => t.date === sel);
+      const selStats = getDayStats(sel);
+      const isNextGtDay = state.nextGt.date === sel;
+
+      html += `
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px">
+            <button class="btn btn-xs" id="calPrev">‹ Prev</button>
+            <strong style="font-size:14px">${monthName}</strong>
+            <div class="row" style="gap:5px">
+              <button class="btn btn-xs" id="calToday">Today</button>
+              <button class="btn btn-xs" id="calNext">Next ›</button>
+            </div>
+          </div>
+          <div class="cal-weekdays"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+          <div class="cal-grid">${cells}</div>
+          <div class="row-wrap tiny muted" style="margin-top:10px;gap:12px">
+            <span class="row" style="gap:4px"><span class="dot dot-green"></span>Consistent</span>
+            <span class="row" style="gap:4px"><span class="dot dot-cyan"></span>Subject Block</span>
+            <span class="row" style="gap:4px"><span class="dot dot-violet"></span>GT Plan</span>
+            <span class="row" style="gap:4px"><span class="dot dot-amber"></span>GT Date</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">${fmtDateFull(sel)}</h2>
+            <span class="badge ${selStats.isConsistent ? 'badge-green' : 'badge-neutral'}">${selStats.mcqs + selStats.pyqs} Qs • ${fmtMins(selStats.mins)}</span>
+          </div>
+          ${isNextGtDay ? `<div class="badge badge-amber" style="margin-bottom:8px">★ Scheduled Next GT (${state.nextGt.exam.toUpperCase()} • Target ${state.nextGt.targetScore})</div>` : ''}
+          ${selBlocks.length ? `
+            <div style="margin-bottom:10px">
+              ${selBlocks.map(b => {
+                const sub = getSubInfo(b.subjectId);
+                const dn = (diffDays(b.startDate, sel) || 0) + 1;
+                return `<div class="badge badge-accent" style="margin-right:5px;margin-bottom:4px">${esc(sub.name)} • ${getPhaseLabel(b.phase)} (Day ${dn}/${b.days})</div>`;
+              }).join('')}
+            </div>
+          ` : '<div class="tiny muted" style="margin-bottom:8px">No subject block scheduled on this date.</div>'}
+
+          <div>
+            ${selTargets.length === 0 ? `<div class="muted small" style="margin-bottom:8px">No targets logged for this date.</div>` : selTargets.map(t => `
+              <div class="check-item ${t.done ? 'done' : ''} ${t.isGtPlan ? 'gt-plan' : ''}">
+                <button class="check-box" data-cal-toggle-t="${t.id}">
+                  ${t.done ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </button>
+                <div class="check-text">
+                  <div class="check-title">${esc(t.topic)}</div>
+                  <div class="check-meta">
+                    <span class="badge badge-neutral">${esc(getSubInfo(t.subjectId).short)}</span>
+                    ${t.phase ? `<span class="badge badge-accent">${getPhaseLabel(t.phase)}</span>` : ''}
+                    ${t.isGtPlan ? `<span class="badge badge-violet">GT Plan</span>` : ''}
+                  </div>
+                </div>
+                <button class="btn btn-xs" data-cal-del-t="${t.id}" style="border:none;background:transparent;color:var(--text-3)">✕</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <form id="calAddTargetForm" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--border)">
+            <div class="grid-2" style="margin-bottom:7px">
+              <select id="ctSub">${subjectOptionsHtml(selBlocks[0]?.subjectId || 'general')}</select>
+              <select id="ctPhase">${PHASES.map(p => `<option value="${p.key}">${p.label}</option>`).join('')}</select>
+            </div>
+            <div class="row">
+              <input id="ctTopic" type="text" placeholder="Add target for ${fmtDateShort(sel)}..." required>
+              <button type="submit" class="btn btn-primary" style="flex-shrink:0">+ Add</button>
+            </div>
+          </form>
+        </div>
+      `;
+    } else {
+      // Schedule Builder
+      const preSub = ui.builderPreSub || 'anat';
+      const defaultDays = state.subjects[preSub]?.days?.r0 || 5;
+      const sortedBlocks = [...state.blocks].sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+      html += `
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Auto-Sequence All 19 Subjects</h2>
+            <span class="badge badge-accent">Uses flexible days</span>
+          </div>
+          <p class="muted small" style="margin:0 0 10px">Automatically schedules all 19 MBBS subjects back-to-back using the assigned days set in the <strong>Subjects</strong> tab.</p>
+          <div class="grid-2" style="margin-bottom:8px">
+            <div class="field" style="margin:0">
+              <label>Revision Cycle</label>
+              <select id="autoPhase">${PHASES.map(p => `<option value="${p.key}">${p.label}</option>`).join('')}</select>
+            </div>
+            <div class="field" style="margin:0">
+              <label>Start Date</label>
+              <input id="autoStart" type="date" value="${todayKey()}">
+            </div>
+          </div>
+          <button id="runAutoSeq" class="btn btn-primary" style="width:100%">Auto-Sequence All 19 Subjects</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Add Single Subject Block</h2>
+          </div>
+          <form id="addBlockForm">
+            <div class="grid-2" style="margin-bottom:8px">
+              <div class="field" style="margin:0">
+                <label>Subject</label>
+                <select id="blkSub">${subjectOptionsHtml(preSub, false)}</select>
+              </div>
+              <div class="field" style="margin:0">
+                <label>Cycle</label>
+                <select id="blkPhase">${PHASES.map(p => `<option value="${p.key}">${p.label}</option>`).join('')}</select>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:10px">
+              <div class="field" style="margin:0">
+                <label>Start Date</label>
+                <input id="blkStart" type="date" value="${ui.calSelectedDate || todayKey()}" required>
+              </div>
+              <div class="field" style="margin:0">
+                <label>Duration (Days)</label>
+                <input id="blkDays" type="number" min="1" max="60" value="${defaultDays}" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-green" style="width:100%">+ Add Block to Calendar</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Scheduled Blocks (${sortedBlocks.length})</h2>
+            ${sortedBlocks.length ? `<button class="btn btn-xs btn-danger" id="clearBlocksBtn">Clear All</button>` : ''}
+          </div>
+          ${sortedBlocks.length === 0 ? `<div class="muted small">No blocks scheduled yet. Use Auto-Sequence or add a block above.</div>` : sortedBlocks.map(b => {
+            const sub = getSubInfo(b.subjectId);
+            const end = addDays(b.startDate, Math.max(1, Number(b.days) || 1) - 1);
+            return `
+              <div class="check-item" style="align-items:center">
+                <div class="check-text">
+                  <div class="check-title">${esc(sub.name)} <span class="badge badge-accent" style="margin-left:4px">${getPhaseLabel(b.phase)}</span></div>
+                  <div class="tiny muted" style="margin-top:2px">${fmtDateShort(b.startDate)} → ${fmtDateShort(end)} (${b.days}d)</div>
+                </div>
+                <button class="btn btn-xs" data-del-block="${b.id}" style="color:var(--rose)">Remove</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    const el = document.getElementById('tab-calendar');
+    el.innerHTML = html;
+
+    el.querySelectorAll('[data-calsub]').forEach(btn => {
+      btn.addEventListener('click', () => { ui.calSubTab = btn.dataset.calsub; renderCalendar(); });
     });
 
-    function normalizeState(rawObj) {
-      const def = defaultState();
-      const src = (rawObj && typeof rawObj === 'object') ? rawObj : {};
-      const merged = Object.assign({}, def, src);
-      const objKeys = ['dailyChecks', 'dailyMcqs', 'dailyPyqs', 'calendarSchedule', 'calendarNotes', 'focusMinutesByDay', 'focusBlocksByDay'];
-      objKeys.forEach(k => {
-        if (!merged[k] || typeof merged[k] !== 'object' || Array.isArray(merged[k])) merged[k] = {};
+    if (ui.calSubTab === 'month') {
+      el.querySelector('#calPrev').addEventListener('click', () => {
+        ui.calMonth--; if (ui.calMonth < 0) { ui.calMonth = 11; ui.calYear--; } renderCalendar();
       });
-      if (!Array.isArray(merged.nonNegotiables) || !merged.nonNegotiables.length) merged.nonNegotiables = def.nonNegotiables;
-      if (!Array.isArray(merged.subjects) || !merged.subjects.length) merged.subjects = def.subjects;
-      if (!Array.isArray(merged.revisionPlans) || !merged.revisionPlans.length) merged.revisionPlans = defaultRevisionPlans();
-      if (!Array.isArray(merged.targets)) merged.targets = [];
-      if (!Array.isArray(merged.gts)) merged.gts = [];
-      if (!Array.isArray(merged.revisions)) merged.revisions = [];
-      if (typeof merged.alarmEnabled !== 'boolean') merged.alarmEnabled = true;
-      merged.dailyMcqGoal = Math.max(1, parseInt(merged.dailyMcqGoal || 100, 10) || 100);
-      merged.dailyPyqGoal = Math.max(1, parseInt(merged.dailyPyqGoal || 50, 10) || 50);
-      return merged;
-    }
-
-    let state = loadLocalState();
-    let syncCfg = loadSyncCfg();
-    let syncTimer = null;
-    let isSyncing = false;
-    let pendingSync = false;
-
-    let calViewDate = new Date();
-    let selectedCalDate = todayStr();
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        return normalizeState(JSON.parse(raw));
-      } catch {
-        return defaultState();
-      }
-    }
-
-    function loadSyncCfg() {
-      try { return JSON.parse(localStorage.getItem(SYNC_KEY) || '{}'); }
-      catch { return {}; }
-    }
-
-    function saveSyncCfg() {
-      localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
-    }
-
-    function saveState(skipCloudQueue = false) {
-      state.updatedAt = Date.now();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-      if (!skipCloudQueue && syncCfg.token) {
-        clearTimeout(syncTimer);
-        syncTimer = setTimeout(() => pushToGist(), 1200);
-      }
-    }
-
-    function setSyncUI(status, text, detail) {
-      const pill = document.getElementById('syncPill');
-      const label = document.getElementById('syncText');
-      const hint = document.getElementById('syncDetailHint');
-      pill.className = 'sync-pill ' + (status || '');
-      label.textContent = text;
-      if (detail && hint) hint.textContent = detail;
-    }
-
-    async function ghFetch(url, options = {}) {
-      const res = await fetch(url, {
-        ...options,
-        headers: {
-          'Authorization': 'Bearer ' + syncCfg.token,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json',
-          ...(options.headers || {})
-        }
+      el.querySelector('#calNext').addEventListener('click', () => {
+        ui.calMonth++; if (ui.calMonth > 11) { ui.calMonth = 0; ui.calYear++; } renderCalendar();
       });
-      if (!res.ok) {
-        const errText = await res.text().catch(() => '');
-        throw new Error('GitHub API ' + res.status + (errText ? ': ' + errText.slice(0, 80) : ''));
-      }
-      return res.json();
-    }
-
-    async function findOrCreateGist() {
-      if (syncCfg.gistId) {
-        try { return await ghFetch('https://api.github.com/gists/' + syncCfg.gistId); }
-        catch { syncCfg.gistId = null; }
-      }
-      const gists = await ghFetch('https://api.github.com/gists?per_page=100');
-      const existing = gists.find(g => g.files && g.files[GIST_FILENAME]);
-      if (existing) {
-        syncCfg.gistId = existing.id;
-        saveSyncCfg();
-        return await ghFetch('https://api.github.com/gists/' + existing.id);
-      }
-      const created = await ghFetch('https://api.github.com/gists', {
-        method: 'POST',
-        body: JSON.stringify({
-          description: GIST_DESC,
-          public: false,
-          files: { [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) } }
-        })
+      el.querySelector('#calToday').addEventListener('click', () => {
+        const n = new Date(); ui.calMonth = n.getMonth(); ui.calYear = n.getFullYear(); ui.calSelectedDate = todayKey(); renderCalendar();
       });
-      syncCfg.gistId = created.id;
-      saveSyncCfg();
-      return created;
-    }
-
-    async function syncNow(manual = false) {
-      if (!syncCfg.token) {
-        setSyncUI('', 'Local only', 'Not connected. Paste your GitHub token once on each device to auto-sync via a private Gist.');
-        return;
-      }
-      if (!navigator.onLine) {
-        setSyncUI('error', 'Offline', 'Offline — changes are saved locally and will sync automatically when online.');
-        return;
-      }
-      if (isSyncing) {
-        pendingSync = true;
-        return;
-      }
-      isSyncing = true;
-      setSyncUI('syncing', 'Syncing...');
-      try {
-        const gist = await findOrCreateGist();
-        const fileObj = gist.files && gist.files[GIST_FILENAME];
-        let remote = null;
-        if (fileObj && fileObj.content) {
-          try { remote = JSON.parse(fileObj.content); } catch {}
-        }
-        if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
-          state = normalizeState(remote);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          renderAll();
-          setSyncUI('synced', 'Synced', 'Pulled newer updates from GitHub Gist at ' + new Date().toLocaleTimeString());
-        } else if (!remote || (state.updatedAt || 0) > (remote.updatedAt || 0)) {
-          await ghFetch('https://api.github.com/gists/' + syncCfg.gistId, {
-            method: 'PATCH',
-            body: JSON.stringify({
-              files: { [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) } }
-            })
-          });
-          setSyncUI('synced', 'Synced', 'Synced to private Gist at ' + new Date().toLocaleTimeString());
-        } else {
-          setSyncUI('synced', 'Synced', 'Up to date (' + new Date().toLocaleTimeString() + ')');
-        }
-      } catch (e) {
-        setSyncUI('error', 'Sync error', e.message);
-        if (manual) alert('Sync failed: ' + e.message);
-      } finally {
-        isSyncing = false;
-        if (pendingSync) {
-          pendingSync = false;
-          syncNow(false);
-        }
-      }
-    }
-
-    async function pushToGist() {
-      if (!syncCfg.token || !navigator.onLine) return;
-      await syncNow(false);
-    }
-
-    async function saveSyncToken() {
-      const val = document.getElementById('ghTokenInput').value.trim();
-      if (!val) return alert('Paste your GitHub ghp_ token first.');
-      syncCfg.token = val;
-      syncCfg.gistId = null;
-      saveSyncCfg();
-      await syncNow(true);
-    }
-
-    function disconnectSync() {
-      syncCfg = {};
-      saveSyncCfg();
-      document.getElementById('ghTokenInput').value = '';
-      setSyncUI('', 'Local only', 'Disconnected. Data remains safely stored on this device.');
-    }
-
-    function switchTab(name) {
-      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-      ['today', 'subjects', 'calendar', 'rev', 'focus', 'gts'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      el.querySelectorAll('[data-cal-day]').forEach(d => {
+        d.addEventListener('click', () => { ui.calSelectedDate = d.dataset.calDay; renderCalendar(); });
       });
-    }
-
-    function daysUntil(dateStr) {
-      if (!dateStr) return null;
-      const target = new Date(dateStr + 'T00:00:00');
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
-      return Math.round((target - now) / 86400000);
-    }
-
-    // Daily MCQ & PYQ Counters
-    function adjustCount(type, delta) {
-      const d = todayStr();
-      const map = type === 'mcq' ? state.dailyMcqs : state.dailyPyqs;
-      map[d] = Math.max(0, (map[d] || 0) + delta);
-      saveState();
-    }
-
-    function setExactCount(type, val) {
-      const num = parseInt(val, 10);
-      if (isNaN(num) || num < 0) return;
-      const d = todayStr();
-      const map = type === 'mcq' ? state.dailyMcqs : state.dailyPyqs;
-      map[d] = num;
-      saveState();
-    }
-
-    // Non-negotiables & Streak
-    function toggleNonNeg(idx) {
-      const d = todayStr();
-      state.dailyChecks[d] = state.dailyChecks[d] || {};
-      state.dailyChecks[d][idx] = !state.dailyChecks[d][idx];
-      saveState();
-    }
-
-    function isDayActive(dayKey) {
-      const checks = state.dailyChecks[dayKey] || {};
-      const hasCheck = Object.values(checks).some(Boolean);
-      const hasQ = (state.dailyMcqs[dayKey] || 0) > 0 || (state.dailyPyqs[dayKey] || 0) > 0;
-      const hasFocus = (state.focusMinutesByDay[dayKey] || 0) > 0;
-      return hasCheck || hasQ || hasFocus;
-    }
-
-    function calcStreaks() {
-      let current = 0;
-      const d = new Date();
-      for (let i = 0; i < 365; i++) {
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        if (isDayActive(key)) {
-          current++;
-          d.setDate(d.getDate() - 1);
-        } else if (i === 0) {
-          d.setDate(d.getDate() - 1);
-        } else {
-          break;
-        }
-      }
-      let best = current;
-      let run = 0;
-      const scan = new Date();
-      scan.setDate(scan.getDate() - 365);
-      for (let i = 0; i <= 366; i++) {
-        const key = `${scan.getFullYear()}-${String(scan.getMonth() + 1).padStart(2, '0')}-${String(scan.getDate()).padStart(2, '0')}`;
-        if (isDayActive(key)) {
-          run++;
-          if (run > best) best = run;
-        } else {
-          run = 0;
-        }
-        scan.setDate(scan.getDate() + 1);
-      }
-      return { current, best };
-    }
-
-    // Targets
-    function addTarget() {
-      const input = document.getElementById('targetInput');
-      const subj = document.getElementById('targetSubject').value;
-      const text = input.value.trim();
-      if (!text) return;
-      state.targets.unshift({ id: Date.now(), text, subject: subj, done: false, date: todayStr() });
-      input.value = '';
-      saveState();
-    }
-
-    function toggleTarget(id) {
-      const t = state.targets.find(x => x.id === id);
-      if (t) { t.done = !t.done; saveState(); }
-    }
-
-    function deleteTarget(id) {
-      state.targets = state.targets.filter(x => x.id !== id);
-      saveState();
-    }
-
-    // Subjects & Flexible Duration
-    function updatePlanEndDate(val) {
-      state.planEndDate = val;
-      saveState();
-    }
-
-    function syncEndToExam(which) {
-      const examDate = which === 'inicet' ? state.inicetDate : state.neetDate;
-      if (!examDate) return alert('Set that exam date in Settings first.');
-      const d = new Date(examDate + 'T00:00:00');
-      d.setDate(d.getDate() - 21);
-      state.planEndDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      saveState();
-    }
-
-    function autoScaleSubjects() {
-      const remainingSubjects = state.subjects.filter(s => s.status !== 'Done');
-      if (!remainingSubjects.length) return alert('All subjects are already marked Done!');
-      const avail = daysUntil(state.planEndDate);
-      if (!avail || avail < remainingSubjects.length) {
-        return alert(`Choose a Target Completion Date at least ${remainingSubjects.length} days from today (1 day per remaining subject).`);
-      }
-      const totalCurrent = remainingSubjects.reduce((sum, s) => sum + Math.max(1, s.assignedDays - s.completedDays), 0);
-      if (totalCurrent <= 0) return;
-
-      const ratio = avail / totalCurrent;
-      const scaled = remainingSubjects.map(s => {
-        const rem = Math.max(1, s.assignedDays - s.completedDays);
-        return { subj: s, rem: Math.max(1, Math.round(rem * ratio)) };
-      });
-
-      let diff = avail - scaled.reduce((sum, x) => sum + x.rem, 0);
-      scaled.sort((a, b) => b.rem - a.rem);
-      while (diff !== 0) {
-        let changed = false;
-        for (let i = 0; i < scaled.length && diff !== 0; i++) {
-          if (diff > 0) {
-            scaled[i].rem++;
-            diff--;
-            changed = true;
-          } else if (diff < 0 && scaled[i].rem > 1) {
-            scaled[i].rem--;
-            diff++;
-            changed = true;
-          }
-        }
-        if (!changed) break;
-      }
-
-      scaled.forEach(x => {
-        x.subj.assignedDays = x.subj.completedDays + x.rem;
-      });
-      saveState();
-    }
-
-    function updateSubjectDays(id, field, val) {
-      const s = state.subjects.find(x => x.id === id);
-      if (!s) return;
-      const parsed = parseInt(val, 10);
-      const num = isNaN(parsed) ? 0 : Math.max(0, parsed);
-      s[field] = num;
-      if (field === 'assignedDays' && s.assignedDays < 1) s.assignedDays = 1;
-      if (s.completedDays >= s.assignedDays) {
-        s.status = 'Done';
-      } else if (s.completedDays > 0) {
-        s.status = 'In Progress';
-      } else if (s.status === 'Done') {
-        s.status = 'Pending';
-      }
-      saveState();
-    }
-
-    function stepSubjectField(id, field, delta) {
-      const s = state.subjects.find(x => x.id === id);
-      if (!s) return;
-      updateSubjectDays(id, field, (s[field] || 0) + delta);
-    }
-
-    function updateSubjectStatus(id, status) {
-      const s = state.subjects.find(x => x.id === id);
-      if (!s) return;
-      s.status = status;
-      if (status === 'Done' && s.completedDays < s.assignedDays) {
-        s.completedDays = s.assignedDays;
-      }
-      saveState();
-    }
-
-    // Calendar
-    function shiftMonth(delta) {
-      calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + delta, 1);
-      renderCalendar();
-    }
-
-    function jumpToTodayCal() {
-      calViewDate = new Date();
-      selectedCalDate = todayStr();
-      renderCalendar();
-    }
-
-    function selectCalDate(dateKey) {
-      selectedCalDate = dateKey;
-      renderCalendar();
-    }
-
-    function saveCalSubject() {
-      const val = document.getElementById('calSubjSelect').value;
-      if (!val) delete state.calendarSchedule[selectedCalDate];
-      else state.calendarSchedule[selectedCalDate] = val;
-      saveState();
-    }
-
-    function saveCalNote() {
-      const val = document.getElementById('calNoteInput').value.trim();
-      if (!val) delete state.calendarNotes[selectedCalDate];
-      else state.calendarNotes[selectedCalDate] = val;
-      saveState();
-    }
-
-    // Multiple Revision Plans
-    function selectRevPlan(planId) {
-      state.activePlanId = planId;
-      saveState();
-    }
-
-    function addRevisionPlan() {
-      const name = prompt('New Revision Plan Name (e.g., 4th Revision / BTR Pass):');
-      if (!name || !name.trim()) return;
-      const days = parseInt(prompt('Target days for this revision cycle:', '15') || '15', 10);
-      const id = 'rev_' + Date.now();
-      state.revisionPlans.push({
-        id,
-        name: name.trim(),
-        targetDays: Math.max(1, isNaN(days) ? 15 : days),
-        completed: {}
-      });
-      state.activePlanId = id;
-      saveState();
-    }
-
-    function renameActivePlan(newName) {
-      const plan = state.revisionPlans.find(p => p.id === state.activePlanId);
-      if (plan && newName.trim()) {
-        plan.name = newName.trim();
-        saveState();
-      }
-    }
-
-    function updateActivePlanDays(val) {
-      const plan = state.revisionPlans.find(p => p.id === state.activePlanId);
-      const num = parseInt(val, 10);
-      if (plan && !isNaN(num) && num >= 1) {
-        plan.targetDays = num;
-        saveState();
-      }
-    }
-
-    function deleteActivePlan() {
-      if (state.revisionPlans.length <= 1) return alert('Keep at least one revision plan.');
-      if (!confirm('Delete this revision plan?')) return;
-      state.revisionPlans = state.revisionPlans.filter(p => p.id !== state.activePlanId);
-      state.activePlanId = state.revisionPlans[0].id;
-      saveState();
-    }
-
-    function togglePlanSubject(subjId) {
-      const plan = state.revisionPlans.find(p => p.id === state.activePlanId);
-      if (!plan) return;
-      plan.completed = plan.completed || {};
-      plan.completed[subjId] = !plan.completed[subjId];
-      saveState();
-    }
-
-    function addRevision() {
-      const input = document.getElementById('revTopic');
-      const tag = document.getElementById('revTag').value;
-      const text = input.value.trim();
-      if (!text) return;
-      state.revisions.unshift({ id: Date.now(), text, tag, done: false });
-      input.value = '';
-      saveState();
-    }
-
-    function toggleRevision(id) {
-      const r = state.revisions.find(x => x.id === id);
-      if (r) { r.done = !r.done; saveState(); }
-    }
-
-    function deleteRevision(id) {
-      state.revisions = state.revisions.filter(x => x.id !== id);
-      saveState();
-    }
-
-    // Focus Timer + Offline Web Audio Alarm + Wake Lock + Notifications
-    let presetMins = 45;
-    let remainingSecs = 45 * 60;
-    let timerInterval = null;
-    let timerEndTime = null;
-    let audioCtx = null;
-    let alarmLoop = null;
-    let alarmRingCount = 0;
-    let wakeLockObj = null;
-
-    function unlockAudio() {
-      try {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) audioCtx = new Ctx();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-      } catch {}
-    }
-
-    function playChimeOnce() {
-      try {
-        unlockAudio();
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-        const notes = [880, 1174.66, 1318.51];
-        notes.forEach((freq, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + i * 0.16);
-          gain.gain.setValueAtTime(0.001, now + i * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.35, now + i * 0.16 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.36);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + i * 0.16);
-          osc.stop(now + i * 0.16 + 0.4);
+      el.querySelectorAll('[data-cal-toggle-t]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = state.targets.find(x => x.id === btn.dataset.calToggleT);
+          if (t) { t.done = !t.done; saveState(); renderCalendar(); }
         });
-      } catch {}
+      });
+      el.querySelectorAll('[data-cal-del-t]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.targets = state.targets.filter(x => x.id !== btn.dataset.calDelT);
+          saveState(); renderCalendar();
+        });
+      });
+      el.querySelector('#calAddTargetForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const topic = el.querySelector('#ctTopic').value.trim();
+        if (!topic) return;
+        state.targets.push({
+          id: uid(),
+          date: ui.calSelectedDate,
+          subjectId: el.querySelector('#ctSub').value,
+          phase: el.querySelector('#ctPhase').value,
+          topic,
+          done: false,
+          isGtPlan: false
+        });
+        saveState(); renderCalendar(); showToast('Added to ' + fmtDateShort(ui.calSelectedDate));
+      });
+    } else {
+      const blkSub = el.querySelector('#blkSub');
+      const blkPhase = el.querySelector('#blkPhase');
+      const blkDays = el.querySelector('#blkDays');
+      const syncBlkDays = () => {
+        const s = state.subjects[blkSub.value];
+        if (s && s.days && s.days[blkPhase.value]) blkDays.value = s.days[blkPhase.value];
+      };
+      blkSub.addEventListener('change', syncBlkDays);
+      blkPhase.addEventListener('change', syncBlkDays);
+
+      el.querySelector('#addBlockForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const days = Math.max(1, parseInt(blkDays.value, 10) || 1);
+        state.blocks.push({
+          id: uid(),
+          subjectId: blkSub.value,
+          phase: blkPhase.value,
+          startDate: el.querySelector('#blkStart').value || todayKey(),
+          days
+        });
+        saveState(); renderCalendar(); showToast('Subject block scheduled');
+      });
+
+      el.querySelector('#runAutoSeq').addEventListener('click', () => {
+        const phase = el.querySelector('#autoPhase').value;
+        let cursor = el.querySelector('#autoStart').value || todayKey();
+        // Replace existing blocks for this same phase so re-running stays clean
+        state.blocks = state.blocks.filter(b => b.phase !== phase);
+        DEFAULT_SUBJECTS.forEach(s => {
+          const d = Math.max(1, parseInt(state.subjects[s.id]?.days?.[phase], 10) || 1);
+          state.blocks.push({ id: uid(), subjectId: s.id, phase, startDate: cursor, days: d });
+          cursor = addDays(cursor, d);
+        });
+        saveState(); renderCalendar(); showToast(`All 19 subjects sequenced for ${getPhaseLabel(phase)}`);
+      });
+
+      const clr = el.querySelector('#clearBlocksBtn');
+      if (clr) {
+        clr.addEventListener('click', () => {
+          if (confirm('Remove all scheduled calendar blocks?')) {
+            state.blocks = []; saveState(); renderCalendar(); showToast('Calendar blocks cleared');
+          }
+        });
+      }
+      el.querySelectorAll('[data-del-block]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.blocks = state.blocks.filter(b => b.id !== btn.dataset.delBlock);
+          saveState(); renderCalendar();
+        });
+      });
+    }
+  }
+
+  // ==================== TAB 3: FOCUS ====================
+  function fmtMins(m) {
+    const mins = Math.round(m || 0);
+    const h = Math.floor(mins / 60);
+    const r = mins % 60;
+    if (h === 0) return `${r}m`;
+    return r === 0 ? `${h}h` : `${h}h ${r}m`;
+  }
+
+  function getTimerElapsedMs() {
+    const t = state.timer;
+    if (t.running && t.startTs) {
+      return (t.elapsedMs || 0) + Math.max(0, Date.now() - t.startTs);
+    }
+    return t.elapsedMs || 0;
+  }
+
+  function formatTimerClock(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  }
+
+  function updateTimerDisplayOnly() {
+    const disp = document.getElementById('timerClockVal');
+    const sub = document.getElementById('timerSubLabel');
+    if (!disp) return;
+    const t = state.timer;
+    const elapsed = getTimerElapsedMs();
+    if (t.mode === 'block') {
+      const targetMs = (t.blockMins || 50) * 60000;
+      const rem = targetMs - elapsed;
+      if (rem <= 0) {
+        disp.textContent = '00:00';
+        disp.style.color = 'var(--green)';
+        if (sub) sub.textContent = `Block complete! Logged ${Math.round(elapsed / 60000)}m — tap Save Session`;
+      } else {
+        disp.textContent = formatTimerClock(rem);
+        disp.style.color = t.running ? 'var(--accent)' : 'var(--text)';
+        if (sub) sub.textContent = `${t.blockMins}m block • Elapsed ${formatTimerClock(elapsed)}`;
+      }
+    } else {
+      disp.textContent = formatTimerClock(elapsed);
+      disp.style.color = t.running ? 'var(--accent)' : 'var(--text)';
+      if (sub) sub.textContent = t.running ? 'Stopwatch running (persists when screen locks)' : 'Stopwatch paused';
+    }
+  }
+
+  function renderFocus() {
+    const t = state.timer;
+    const tk = todayKey();
+    const todaySessions = state.sessions.filter(s => s.date === tk).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const todayMins = todaySessions.reduce((a, b) => a + (b.mins || 0), 0);
+    const goalHrs = Number(state.settings.dailyHoursTarget) || 8;
+
+    // 7-day SVG chart data
+    const days7 = [];
+    let maxH = Math.max(goalHrs, 2);
+    for (let i = 6; i >= 0; i--) {
+      const k = addDays(tk, -i);
+      const mins = state.sessions.filter(s => s.date === k).reduce((a, b) => a + (b.mins || 0), 0);
+      const hrs = +(mins / 60).toFixed(2);
+      if (hrs > maxH) maxH = hrs;
+      const dObj = parseKey(k);
+      days7.push({ key: k, label: dObj.toLocaleDateString('en-IN', { weekday: 'short' }).slice(0, 2), hrs, mins });
+    }
+    const chartH = 120, chartW = 320, padB = 22, padT = 16;
+    const plotH = chartH - padB - padT;
+    const goalY = padT + plotH * (1 - Math.min(1, goalHrs / maxH));
+    const barW = 26;
+    const stepX = chartW / 7;
+
+    const barsSvg = days7.map((d, idx) => {
+      const cx = idx * stepX + stepX / 2;
+      const bh = (d.hrs / maxH) * plotH;
+      const y = padT + plotH - bh;
+      const fill = d.hrs >= goalHrs ? '#10b981' : (d.key === tk ? '#38bdf8' : '#334155');
+      return `
+        <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${Math.max(2, bh).toFixed(1)}" rx="5" fill="${fill}" />
+        <text x="${cx.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" fill="#94a3b8" font-size="9">${d.hrs > 0 ? d.hrs.toFixed(1) : ''}</text>
+        <text x="${cx.toFixed(1)}" y="${chartH - 6}" text-anchor="middle" fill="${d.key === tk ? '#38bdf8' : '#64748b'}" font-size="10" font-weight="600">${d.label}</text>
+      `;
+    }).join('');
+
+    const html = `
+      <div class="card">
+        <div class="seg" style="margin-bottom:10px">
+          <button class="seg-btn ${t.mode === 'block' ? 'active' : ''}" data-tmode="block">Block Timer</button>
+          <button class="seg-btn ${t.mode === 'stopwatch' ? 'active' : ''}" data-tmode="stopwatch">Stopwatch</button>
+        </div>
+
+        ${t.mode === 'block' ? `
+          <div class="preset-row">
+            ${[25, 45, 50, 60, 90].map(m => `<button class="chip ${t.blockMins === m ? 'active' : ''}" data-bmin="${m}">${m}m</button>`).join('')}
+          </div>
+        ` : ''}
+
+        <div class="timer-display" id="timerClockVal">00:00</div>
+        <div class="tiny muted" id="timerSubLabel" style="text-align:center;margin-bottom:14px"></div>
+
+        <div class="field">
+          <label>Study Subject</label>
+          <select id="timerSubject">${subjectOptionsHtml(t.subjectId || 'general')}</select>
+        </div>
+
+        <div class="grid-3">
+          <button id="timerStartPause" class="btn ${t.running ? 'btn-danger' : 'btn-primary'}">${t.running ? 'Pause' : 'Start'}</button>
+          <button id="timerSave" class="btn btn-green">Save</button>
+          <button id="timerReset" class="btn">Reset</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Manual Study Entry</h2>
+          <span class="badge badge-accent">Today: ${fmtMins(todayMins)}</span>
+        </div>
+        <form id="manualStudyForm">
+          <div class="grid-3" style="margin-bottom:8px">
+            <select id="msSub" style="grid-column: span 1">${subjectOptionsHtml('general')}</select>
+            <input id="msHrs" type="number" min="0" max="24" placeholder="Hours" value="1">
+            <input id="msMins" type="number" min="0" max="59" placeholder="Mins" value="0">
+          </div>
+          <div class="row">
+            <input id="msNote" type="text" placeholder="Optional note (e.g., BTR Medicine video)">
+            <button type="submit" class="btn btn-primary" style="flex-shrink:0">+ Log</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Last 7 Days Focus (Hours)</h2>
+          <span class="tiny muted">Goal: ${goalHrs}h/day</span>
+        </div>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 ${chartW} ${chartH}" style="width:100%;height:auto;display:block">
+            <line x1="0" y1="${goalY.toFixed(1)}" x2="${chartW}" y2="${goalY.toFixed(1)}" stroke="#10b981" stroke-dasharray="4 4" stroke-opacity="0.45" stroke-width="1"/>
+            ${barsSvg}
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Today's Sessions (${todaySessions.length})</h2>
+          <span class="small muted">${fmtMins(todayMins)}</span>
+        </div>
+        ${todaySessions.length === 0 ? `<div class="muted small">No focus sessions logged today yet.</div>` : todaySessions.map(s => `
+          <div class="check-item" style="align-items:center">
+            <div class="check-text">
+              <div class="check-title">${esc(getSubInfo(s.subjectId).name)} <span class="badge badge-accent" style="margin-left:4px">${fmtMins(s.mins)}</span></div>
+              ${s.note ? `<div class="tiny muted">${esc(s.note)}</div>` : ''}
+            </div>
+            <button class="btn btn-xs" data-del-sess="${s.id}" style="border:none;background:transparent;color:var(--text-3)">✕</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    const el = document.getElementById('tab-focus');
+    el.innerHTML = html;
+    updateTimerDisplayOnly();
+
+    el.querySelectorAll('[data-tmode]').forEach(b => {
+      b.addEventListener('click', () => {
+        if (state.timer.running) {
+          state.timer.elapsedMs = getTimerElapsedMs();
+          state.timer.running = false;
+          state.timer.startTs = null;
+        }
+        state.timer.mode = b.dataset.tmode;
+        saveState(); renderFocus();
+      });
+    });
+    el.querySelectorAll('[data-bmin]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.timer.blockMins = Number(b.dataset.bmin);
+        if (!state.timer.running) state.timer.elapsedMs = 0;
+        saveState(); renderFocus();
+      });
+    });
+    el.querySelector('#timerSubject').addEventListener('change', e => {
+      state.timer.subjectId = e.target.value; saveState();
+    });
+    el.querySelector('#timerStartPause').addEventListener('click', () => {
+      const tm = state.timer;
+      if (tm.running) {
+        tm.elapsedMs = getTimerElapsedMs();
+        tm.running = false;
+        tm.startTs = null;
+      } else {
+        tm.startTs = Date.now();
+        tm.running = true;
+      }
+      saveState(); renderFocus();
+    });
+    el.querySelector('#timerReset').addEventListener('click', () => {
+      state.timer.running = false;
+      state.timer.startTs = null;
+      state.timer.elapsedMs = 0;
+      saveState(); renderFocus();
+    });
+    el.querySelector('#timerSave').addEventListener('click', () => {
+      const mins = Math.round(getTimerElapsedMs() / 60000);
+      if (mins < 1) { showToast('Run at least 1 minute before saving'); return; }
+      state.sessions.push({
+        id: uid(),
+        date: todayKey(),
+        subjectId: state.timer.subjectId || 'general',
+        mins,
+        note: state.timer.mode === 'block' ? `${state.timer.blockMins}m Focus Block` : 'Stopwatch Session',
+        ts: Date.now()
+      });
+      state.timer.running = false;
+      state.timer.startTs = null;
+      state.timer.elapsedMs = 0;
+      saveState(); renderFocus(); showToast(`Saved ${fmtMins(mins)} session`);
+    });
+    el.querySelector('#manualStudyForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const h = Math.max(0, parseInt(el.querySelector('#msHrs').value, 10) || 0);
+      const m = Math.max(0, parseInt(el.querySelector('#msMins').value, 10) || 0);
+      const total = h * 60 + m;
+      if (total < 1) { showToast('Enter at least 1 minute'); return; }
+      state.sessions.push({
+        id: uid(),
+        date: todayKey(),
+        subjectId: el.querySelector('#msSub').value,
+        mins: total,
+        note: el.querySelector('#msNote').value.trim(),
+        ts: Date.now()
+      });
+      saveState(); renderFocus(); showToast(`Logged ${fmtMins(total)}`);
+    });
+    el.querySelectorAll('[data-del-sess]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.sessions = state.sessions.filter(s => s.id !== btn.dataset.delSess);
+        saveState(); renderFocus();
+      });
+    });
+  }
+
+  // ==================== TAB 4: SUBJECTS ====================
+  function renderSubjects() {
+    const iniDays = diffDays(todayKey(), state.settings.inicetDate);
+    const totals = { r0: 0, r1: 0, r2: 0, r3: 0 };
+    const doneCounts = { r0: 0, r1: 0, r2: 0, r3: 0 };
+    DEFAULT_SUBJECTS.forEach(s => {
+      const sd = state.subjects[s.id];
+      PHASES.forEach(p => {
+        totals[p.key] += Number(sd.days[p.key]) || 0;
+        if (sd.cycles[p.key]) doneCounts[p.key]++;
+      });
+    });
+    const grandTotalDays = totals.r0 + totals.r1 + totals.r2 + totals.r3;
+
+    const groups = ['All', 'Pre', 'Para', 'Clinical'];
+    const filtered = ui.subFilter === 'All'
+      ? DEFAULT_SUBJECTS
+      : DEFAULT_SUBJECTS.filter(s => s.group === ui.subFilter);
+
+    let html = `
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">19-Subject Revision Budget</h2>
+          <span class="badge ${iniDays !== null && grandTotalDays > iniDays ? 'badge-amber' : 'badge-green'}">
+            ${grandTotalDays}d planned${iniDays !== null ? ` / ${Math.max(0, iniDays)}d left` : ''}
+          </span>
+        </div>
+        <div class="grid-4">
+          ${PHASES.map(p => `
+            <div class="counter-box" style="padding:8px;text-align:center">
+              <div class="tiny muted">${p.short}</div>
+              <div style="font-weight:800;font-size:15px;margin-top:2px">${doneCounts[p.key]}/19</div>
+              <div class="tiny" style="color:var(--accent)">${totals[p.key]}d</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="row-wrap" style="margin-bottom:10px;gap:6px">
+        ${groups.map(g => `<button class="chip ${ui.subFilter === g ? 'active' : ''}" data-subflt="${g}">${g === 'All' ? 'All 19' : g + '-Clinical'}</button>`).join('')}
+      </div>
+    `;
+
+    filtered.forEach(s => {
+      const sd = state.subjects[s.id];
+      const expanded = ui.expandedSub === s.id;
+      const weakPending = sd.weakTopics.filter(w => !w.done).length;
+      html += `
+        <div class="sub-card">
+          <div class="sub-head" data-exp-sub="${s.id}">
+            <div style="min-width:0">
+              <div style="font-weight:700;font-size:14px">${esc(s.name)}</div>
+              <div class="tiny muted">${s.group}-Clinical • ${sd.days.r0}/${sd.days.r1}/${sd.days.r2}/${sd.days.r3}d${weakPending ? ` • <span style="color:var(--amber)">${weakPending} weak</span>` : ''}</div>
+            </div>
+            <div class="sub-cycles" data-stop-prop="1">
+              ${PHASES.map(p => `<button class="cycle-btn ${sd.cycles[p.key] ? 'done' : ''}" data-cyc="${s.id}|${p.key}">${p.short}</button>`).join('')}
+            </div>
+          </div>
+          ${expanded ? `
+            <div class="sub-body">
+              <div style="padding-top:10px;margin-bottom:10px">
+                <div class="row" style="justify-content:space-between;margin-bottom:6px">
+                  <span class="tiny muted" style="font-weight:700;text-transform:uppercase">Flexible Assigned Days</span>
+                  <button class="btn btn-xs btn-primary" data-sched-sub="${s.id}">Schedule on Calendar →</button>
+                </div>
+                <div class="grid-4">
+                  ${PHASES.map(p => `
+                    <div>
+                      <div class="tiny muted" style="margin-bottom:3px">${p.short} days</div>
+                      <input type="number" min="1" max="60" value="${sd.days[p.key]}" data-sub-days="${s.id}|${p.key}" style="padding:6px;text-align:center;font-size:13px">
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div style="margin-bottom:10px">
+                <div class="tiny muted" style="font-weight:700;text-transform:uppercase;margin-bottom:6px">Weak Topics Checklist</div>
+                ${sd.weakTopics.length === 0 ? `<div class="tiny muted" style="margin-bottom:6px">No weak topics logged yet.</div>` : sd.weakTopics.map(w => `
+                  <div class="check-item ${w.done ? 'done' : ''}" style="padding:7px 9px;margin-bottom:5px;align-items:center">
+                    <button class="check-box" data-w-toggle="${s.id}|${w.id}" style="width:19px;height:19px;min-width:19px">
+                      ${w.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                    </button>
+                    <span class="check-title small" style="flex:1">${esc(w.text)}</span>
+                    <button class="btn btn-xs" data-w-today="${s.id}|${w.id}" style="color:var(--accent)">→ Today</button>
+                    <button class="btn btn-xs" data-w-del="${s.id}|${w.id}" style="border:none;background:transparent;color:var(--text-3)">✕</button>
+                  </div>
+                `).join('')}
+                <form class="row" data-w-form="${s.id}" style="margin-top:6px">
+                  <input type="text" placeholder="Add weak topic (e.g., Cranial nerve nuclei)..." required style="padding:7px 10px;font-size:13px">
+                  <button type="submit" class="btn btn-sm" style="flex-shrink:0">+ Add</button>
+                </form>
+              </div>
+
+              <div>
+                <div class="tiny muted" style="font-weight:700;text-transform:uppercase;margin-bottom:5px">Notes (auto-saves)</div>
+                <textarea data-sub-notes="${s.id}" placeholder="High-yield anchors, RR page numbers, volatile facts...">${esc(sd.notes)}</textarea>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    });
+
+    const el = document.getElementById('tab-subjects');
+    el.innerHTML = html;
+
+    el.querySelectorAll('[data-subflt]').forEach(b => {
+      b.addEventListener('click', () => { ui.subFilter = b.dataset.subflt; renderSubjects(); });
+    });
+    el.querySelectorAll('[data-exp-sub]').forEach(h => {
+      h.addEventListener('click', e => {
+        if (e.target.closest('[data-stop-prop]')) return;
+        const id = h.dataset.expSub;
+        ui.expandedSub = ui.expandedSub === id ? null : id;
+        renderSubjects();
+      });
+    });
+    el.querySelectorAll('[data-cyc]').forEach(b => {
+      b.addEventListener('click', e => {
+        e.stopPropagation();
+        const [sid, p] = b.dataset.cyc.split('|');
+        state.subjects[sid].cycles[p] = !state.subjects[sid].cycles[p];
+        saveState(); renderSubjects();
+      });
+    });
+    el.querySelectorAll('[data-sub-days]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const [sid, p] = inp.dataset.subDays.split('|');
+        state.subjects[sid].days[p] = Math.max(1, parseInt(inp.value, 10) || 1);
+        saveState(); renderSubjects(); showToast('Assigned days updated');
+      });
+    });
+    el.querySelectorAll('[data-sched-sub]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.builderPreSub = btn.dataset.schedSub;
+        ui.calSubTab = 'builder';
+        switchTab('calendar');
+      });
+    });
+    el.querySelectorAll('[data-w-form]').forEach(form => {
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const sid = form.dataset.wForm;
+        const val = form.querySelector('input').value.trim();
+        if (!val) return;
+        state.subjects[sid].weakTopics.push({ id: uid(), text: val, done: false });
+        saveState(); renderSubjects();
+      });
+    });
+    el.querySelectorAll('[data-w-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [sid, wid] = btn.dataset.wToggle.split('|');
+        const w = state.subjects[sid].weakTopics.find(x => x.id === wid);
+        if (w) { w.done = !w.done; saveState(); renderSubjects(); }
+      });
+    });
+    el.querySelectorAll('[data-w-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [sid, wid] = btn.dataset.wDel.split('|');
+        state.subjects[sid].weakTopics = state.subjects[sid].weakTopics.filter(x => x.id !== wid);
+        saveState(); renderSubjects();
+      });
+    });
+    el.querySelectorAll('[data-w-today]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [sid, wid] = btn.dataset.wToday.split('|');
+        const w = state.subjects[sid].weakTopics.find(x => x.id === wid);
+        if (!w) return;
+        state.targets.push({
+          id: uid(),
+          date: todayKey(),
+          subjectId: sid,
+          phase: 'r1',
+          topic: w.text,
+          done: false,
+          isGtPlan: false
+        });
+        saveState(); showToast(`Sent "${w.text}" to Today`);
+      });
+    });
+    el.querySelectorAll('[data-sub-notes]').forEach(ta => {
+      ta.addEventListener('input', () => {
+        state.subjects[ta.dataset.subNotes].notes = ta.value;
+        saveState();
+      });
+    });
+  }
+
+  // ==================== TAB 5: GRAND TESTS & NEXT GT PLAN ====================
+  function computeGtMetrics(exam, c, w) {
+    const correct = Math.max(0, Number(c) || 0);
+    const incorrect = Math.max(0, Number(w) || 0);
+    const attempted = correct + incorrect;
+    const unattempted = Math.max(0, 200 - attempted);
+    let score = 0, negMarks = 0;
+    if (exam === 'inicet') {
+      negMarks = +(incorrect / 3).toFixed(2);
+      score = +(correct - incorrect / 3).toFixed(2);
+    } else {
+      negMarks = incorrect;
+      score = correct * 4 - incorrect;
+    }
+    const accuracy = attempted > 0 ? +((correct / attempted) * 100).toFixed(1) : 0;
+    return { correct, incorrect, unattempted, score, accuracy, negMarks };
+  }
+
+  function getWeakestSubjectsFromGts() {
+    const agg = {};
+    state.gts.forEach(gt => {
+      if (!gt.subjects) return;
+      Object.entries(gt.subjects).forEach(([sid, val]) => {
+        const c = Number(val?.c) || 0;
+        const w = Number(val?.w) || 0;
+        if (c + w === 0) return;
+        if (!agg[sid]) agg[sid] = { sid, c: 0, w: 0 };
+        agg[sid].c += c;
+        agg[sid].w += w;
+      });
+    });
+    return Object.values(agg)
+      .map(x => ({ ...x, total: x.c + x.w, acc: (x.c / (x.c + x.w)) * 100 }))
+      .sort((a, b) => a.acc - b.acc || b.w - a.w);
+  }
+
+  function renderGts() {
+    let html = `
+      <div class="seg">
+        <button class="seg-btn ${ui.gtSubTab === 'log' ? 'active' : ''}" data-gtsub="log">GT Log & Analytics</button>
+        <button class="seg-btn ${ui.gtSubTab === 'plan' ? 'active' : ''}" data-gtsub="plan">Next GT Plan</button>
+      </div>
+    `;
+
+    if (ui.gtSubTab === 'log') {
+      const filteredGts = state.gts
+        .filter(g => ui.gtExamFilter === 'all' || g.exam === ui.gtExamFilter)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      // Interactive SVG Line Graph
+      let graphHtml = `<div class="muted small" style="padding:18px 4px;text-align:center">Log at least 1 Grand Test below to plot your score, accuracy, and negative-marks trend line.</div>`;
+      if (filteredGts.length > 0) {
+        const W = 340, H = 155, padL = 34, padR = 16, padT = 18, padB = 26;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const vals = filteredGts.map(g => Number(g[ui.gtMetric]) || 0);
+        let minV = Math.min(...vals);
+        let maxV = Math.max(...vals);
+        if (minV === maxV) { minV = Math.max(0, minV - 10); maxV = maxV + 10; }
+        else { const pad = (maxV - minV) * 0.15; minV = Math.max(0, minV - pad); maxV = maxV + pad; }
+
+        const pts = filteredGts.map((g, i) => {
+          const x = filteredGts.length === 1 ? padL + pw / 2 : padL + (i / (filteredGts.length - 1)) * pw;
+          const v = Number(g[ui.gtMetric]) || 0;
+          const y = padT + ph * (1 - (v - minV) / (maxV - minV));
+          return { x, y, v, g };
+        });
+
+        const strokeCol = ui.gtMetric === 'score' ? '#38bdf8' : (ui.gtMetric === 'accuracy' ? '#10b981' : '#fb7185');
+        const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const selGt = filteredGts.find(g => g.id === ui.gtSelectedId) || filteredGts[filteredGts.length - 1];
+
+        graphHtml = `
+          <div class="svg-wrap">
+            <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+              ${[0, 0.5, 1].map(f => {
+                const gy = padT + ph * f;
+                const gv = maxV - (maxV - minV) * f;
+                return `
+                  <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="#1e2330" stroke-width="1"/>
+                  <text x="${padL - 5}" y="${(gy + 3).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="9">${gv.toFixed(0)}</text>
+                `;
+              }).join('')}
+              ${pts.length > 1 ? `<polyline fill="none" stroke="${strokeCol}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${poly}"/>` : ''}
+              ${pts.map(p => `
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.g.id === selGt.id ? 6 : 4.2}" fill="${p.g.id === selGt.id ? '#fff' : strokeCol}" stroke="${strokeCol}" stroke-width="2" style="cursor:pointer" data-gt-pt="${p.g.id}"/>
+                <text x="${p.x.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="#64748b" font-size="9">${fmtDateShort(p.g.date)}</text>
+              `).join('')}
+            </svg>
+          </div>
+          <div class="inspector-box" style="margin-top:8px;padding:9px 11px">
+            <div class="row" style="justify-content:space-between">
+              <strong class="small">${esc(selGt.title)} <span class="badge badge-neutral">${selGt.exam.toUpperCase()}</span></strong>
+              <span class="tiny muted">${fmtDateShort(selGt.date)}</span>
+            </div>
+            <div class="row-wrap tiny" style="margin-top:6px;gap:10px">
+              <span>Score: <strong style="color:var(--accent)">${selGt.score}</strong></span>
+              <span>Accuracy: <strong style="color:var(--green)">${selGt.accuracy}%</strong></span>
+              <span>Negatives: <strong style="color:var(--rose)">-${selGt.negMarks}</strong></span>
+              <span>C/W/U: <strong>${selGt.correct}/${selGt.incorrect}/${selGt.unattempted}</strong></span>
+            </div>
+          </div>
+        `;
+      }
+
+      // Mistake Audit & Weakest Subjects aggregate
+      const mistTotals = {};
+      let mistSum = 0;
+      MISTAKE_CATS.forEach(c => mistTotals[c.key] = 0);
+      filteredGts.forEach(g => {
+        if (!g.mistakes) return;
+        MISTAKE_CATS.forEach(c => {
+          const n = Number(g.mistakes[c.key]) || 0;
+          mistTotals[c.key] += n;
+          mistSum += n;
+        });
+      });
+      const weakSubs = getWeakestSubjectsFromGts().slice(0, 5);
+
+      html += `
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Score Trend Line Graph</h2>
+            <button id="toggleGtFormBtn" class="btn btn-xs btn-primary">${ui.gtFormOpen ? 'Close Form' : '+ Log GT'}</button>
+          </div>
+          <div class="row-wrap" style="justify-content:space-between;margin-bottom:8px;gap:6px">
+            <div class="row" style="gap:5px">
+              ${[['all','All'],['inicet','INI-CET'],['neetpg','NEET-PG']].map(([k,l]) => `<button class="chip ${ui.gtExamFilter === k ? 'active' : ''}" data-gtexam="${k}">${l}</button>`).join('')}
+            </div>
+            <div class="row" style="gap:5px">
+              ${[['score','Score'],['accuracy','Acc %'],['negMarks','Negs']].map(([k,l]) => `<button class="chip ${ui.gtMetric === k ? 'active-violet' : ''}" data-gtmet="${k}">${l}</button>`).join('')}
+            </div>
+          </div>
+          ${graphHtml}
+        </div>
+      `;
+
+      // New GT Logger Form
+      if (ui.gtFormOpen) {
+        html += `
+          <div class="card" style="border-color:var(--accent)">
+            <div class="card-header">
+              <h2 class="card-title">Log Grand Test</h2>
+              <div class="row" style="gap:5px">
+                <button type="button" class="chip ${ui.gtFormExam === 'inicet' ? 'active' : ''}" data-gtfexam="inicet">INI-CET (+1 / -⅓)</button>
+                <button type="button" class="chip ${ui.gtFormExam === 'neetpg' ? 'active' : ''}" data-gtfexam="neetpg">NEET-PG (+4 / -1)</button>
+              </div>
+            </div>
+            <form id="gtLogForm">
+              <div class="grid-2" style="margin-bottom:8px">
+                <div class="field" style="margin:0"><label>GT Title</label><input id="gtTitle" type="text" placeholder="e.g., GT #15 — Marrow" required></div>
+                <div class="field" style="margin:0"><label>Date</label><input id="gtDate" type="date" value="${todayKey()}" required></div>
+              </div>
+              <div class="grid-3" style="margin-bottom:8px">
+                <div class="field" style="margin:0"><label>Correct</label><input id="gtCorrect" type="number" min="0" max="200" value="120" required></div>
+                <div class="field" style="margin:0"><label>Incorrect</label><input id="gtIncorrect" type="number" min="0" max="200" value="55" required></div>
+                <div class="field" style="margin:0"><label>Unattempted</label><input id="gtUnatt" type="number" readonly value="25" style="opacity:.7"></div>
+              </div>
+              <div id="gtLivePreview" class="inspector-box" style="margin:0 0 10px;padding:8px 10px"></div>
+
+              <div style="margin-bottom:10px">
+                <div class="row" style="justify-content:space-between;margin-bottom:6px">
+                  <button type="button" id="toggleSubBreakBtn" class="btn btn-xs">${ui.gtSubBreakdownOpen ? '▾ Hide' : '▸ Add'} 19-Subject Correct / Incorrect</button>
+                  ${ui.gtSubBreakdownOpen ? `<button type="button" id="syncSubTotalsBtn" class="btn btn-xs btn-primary">Sync Totals from Subjects</button>` : ''}
+                </div>
+                ${ui.gtSubBreakdownOpen ? `
+                  <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px;max-height:280px;overflow-y:auto">
+                    <div class="sub-gt-grid tiny muted" style="font-weight:700"><span>Subject</span><span style="text-align:center">Right</span><span style="text-align:center">Wrong</span><span style="text-align:right">Acc</span></div>
+                    ${DEFAULT_SUBJECTS.map(s => `
+                      <div class="sub-gt-grid">
+                        <span>${esc(s.short)}</span>
+                        <input type="number" min="0" max="50" placeholder="0" data-gtsub-c="${s.id}">
+                        <input type="number" min="0" max="50" placeholder="0" data-gtsub-w="${s.id}">
+                        <span class="tiny muted" style="text-align:right" id="gtAcc_${s.id}">—</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <div style="margin-bottom:10px">
+                <div class="tiny muted" style="font-weight:700;text-transform:uppercase;margin-bottom:6px">Mistake Audit (Count of Incorrects)</div>
+                <div class="grid-2">
+                  ${MISTAKE_CATS.map(c => `
+                    <div class="field" style="margin:0">
+                      <label>${c.label}</label>
+                      <input type="number" min="0" max="200" value="0" data-gtmist="${c.key}">
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Post-GT Reflection & Key Takeaway</label>
+                <textarea id="gtNotes" placeholder="What lost marks? What changes before next GT?"></textarea>
+              </div>
+              <button type="submit" class="btn btn-green" style="width:100%">Save Grand Test</button>
+            </form>
+          </div>
+        `;
+      }
+
+      // Mistake Audit & Weakest Subjects Summary Card
+      html += `
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Mistake Audit & Weakest Subjects</h2>
+            <button class="btn btn-xs btn-violet" data-gtsub="plan">Plan Next GT →</button>
+          </div>
+          ${mistSum > 0 ? MISTAKE_CATS.map(c => {
+            const cnt = mistTotals[c.key];
+            const pct = Math.round((cnt / mistSum) * 100);
+            return `
+              <div class="bar-row">
+                <div class="bar-row-head"><span>${c.label}</span><strong>${cnt} (${pct}%)</strong></div>
+                <div class="progress-track" style="margin-top:0"><div class="progress-fill" style="width:${pct}%;background:${c.color}"></div></div>
+              </div>
+            `;
+          }).join('') : `<div class="muted small" style="margin-bottom:10px">Log mistake audit counts in your GTs to visualize your top error patterns.</div>`}
+
+          ${weakSubs.length > 0 ? `
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+              <div class="tiny muted" style="font-weight:700;text-transform:uppercase;margin-bottom:6px">Lowest Accuracy Subjects Across GTs</div>
+              <div class="row-wrap" style="gap:6px">
+                ${weakSubs.map(w => `<span class="badge badge-rose">${esc(getSubInfo(w.sid).short)}: ${w.acc.toFixed(0)}% (${w.c}/${w.total})</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      // Past GT History
+      const revGts = [...filteredGts].reverse();
+      html += `
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Grand Test History (${revGts.length})</h2>
+          </div>
+          ${revGts.length === 0 ? `<div class="muted small">No Grand Tests logged yet. Tap <strong>+ Log GT</strong> above to add your first test.</div>` : revGts.map(g => {
+            const exp = ui.gtExpandedId === g.id;
+            const subEntries = Object.entries(g.subjects || {}).filter(([,v]) => (v.c || 0) + (v.w || 0) > 0);
+            return `
+              <div class="sub-card" style="margin-bottom:8px">
+                <div class="sub-head" data-exp-gt="${g.id}">
+                  <div>
+                    <div style="font-weight:700">${esc(g.title)} <span class="badge badge-neutral">${g.exam.toUpperCase()}</span></div>
+                    <div class="tiny muted">${fmtDateShort(g.date)} • ${g.correct}R / ${g.incorrect}W / ${g.unattempted}U • Acc ${g.accuracy}%</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div style="font-weight:800;font-size:16px;color:var(--accent)">${g.score}</div>
+                    <div class="tiny" style="color:var(--rose)">-${g.negMarks} neg</div>
+                  </div>
+                </div>
+                ${exp ? `
+                  <div class="sub-body" style="padding-top:10px">
+                    ${g.notes ? `<div class="small" style="margin-bottom:8px;color:var(--text-2)"><strong>Takeaway:</strong> ${esc(g.notes)}</div>` : ''}
+                    ${subEntries.length ? `
+                      <div class="tiny muted" style="font-weight:700;text-transform:uppercase;margin-bottom:5px">Subject Breakdown</div>
+                      <div class="row-wrap" style="gap:5px;margin-bottom:10px">
+                        ${subEntries.map(([sid, v]) => {
+                          const tot = (v.c || 0) + (v.w || 0);
+                          const acc = Math.round(((v.c || 0) / tot) * 100);
+                          return `<span class="badge ${acc >= 70 ? 'badge-green' : acc >= 50 ? 'badge-amber' : 'badge-rose'}">${esc(getSubInfo(sid).short)} ${v.c}/${tot} (${acc}%)</span>`;
+                        }).join('')}
+                      </div>
+                    ` : ''}
+                    <div class="row" style="justify-content:flex-end">
+                      <button class="btn btn-xs btn-danger" data-del-gt="${g.id}">Delete GT</button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else {
+      // NEXT GT PLAN SUB-TAB
+      const ng = state.nextGt;
+      const tk = todayKey();
+      const daysUntil = diffDays(tk, ng.date);
+      const planSpan = daysUntil !== null && daysUntil >= 0 ? Math.min(30, daysUntil + 1) : 7;
+
+      const planDays = [];
+      for (let i = 0; i < planSpan; i++) {
+        planDays.push(addDays(tk, i));
+      }
+
+      const allPlanTargets = state.targets.filter(t => t.isGtPlan && t.date >= tk && (!ng.date || t.date <= ng.date));
+      const donePlan = allPlanTargets.filter(t => t.done).length;
+
+      html += `
+        <div class="card" style="border-color:rgba(167,139,250,0.4)">
+          <div class="card-header">
+            <h2 class="card-title">Next GT Target & Focus Setup</h2>
+            <span class="badge badge-violet">${daysUntil !== null && daysUntil >= 0 ? `In ${daysUntil} days` : 'Set Date'}</span>
+          </div>
+          <div class="grid-3" style="margin-bottom:10px">
+            <div class="field" style="margin:0">
+              <label>Next GT Date</label>
+              <input id="ngDate" type="date" value="${ng.date || addDays(tk, 14)}">
+            </div>
+            <div class="field" style="margin:0">
+              <label>Exam</label>
+              <select id="ngExam">
+                <option value="inicet" ${ng.exam === 'inicet' ? 'selected' : ''}>INI-CET</option>
+                <option value="neetpg" ${ng.exam === 'neetpg' ? 'selected' : ''}>NEET-PG</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label>Target Score</label>
+              <input id="ngTargetScore" type="number" value="${ng.targetScore || 135}">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px">
+              <label style="margin:0">Focus Subjects to Improve Before Next GT</label>
+              <button type="button" id="autoPickWeakBtn" class="btn btn-xs btn-violet">Auto-Pick Weakest</button>
+            </div>
+            <div class="row-wrap" style="gap:5px">
+              ${DEFAULT_SUBJECTS.map(s => {
+                const on = ng.focusSubjects.includes(s.id);
+                return `<button type="button" class="chip ${on ? 'active-violet' : ''}" data-ng-sub="${s.id}" style="padding:4px 9px;font-size:11px">${esc(s.short)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Improvement Strategy Note</label>
+            <textarea id="ngNote" placeholder="e.g., Cut silly mistakes below 10, revise Pharma & Patho GT wrongs...">${esc(ng.strategyNote || '')}</textarea>
+          </div>
+
+          <div class="row" style="gap:8px">
+            <button type="button" id="autoGenPlanBtn" class="btn btn-primary" style="flex:1">Auto-Generate Daily Targets</button>
+            <button type="button" id="clearPlanBtn" class="btn btn-danger">Clear Plan</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Day-by-Day Targets Before Next GT</h2>
+            <span class="badge badge-violet">${donePlan}/${allPlanTargets.length} done</span>
+          </div>
+          <p class="tiny muted" style="margin:0 0 10px">Targets here sync live to your <strong>Today</strong> tab (violet badge) and <strong>Calendar</strong>.</p>
+          ${planDays.map((dk, idx) => {
+            const isGtDay = dk === ng.date;
+            const dayT = state.targets.filter(t => t.date === dk && t.isGtPlan);
+            return `
+              <div style="border:1px solid ${isGtDay ? 'rgba(245,158,11,0.5)' : 'var(--border)'};border-radius:12px;padding:10px;margin-bottom:9px;background:var(--surface-2)">
+                <div class="row" style="justify-content:space-between;margin-bottom:6px">
+                  <strong class="small">${idx === 0 ? 'Today • ' : ''}${fmtDateFull(dk)}</strong>
+                  ${isGtDay ? `<span class="badge badge-amber">★ GT Day</span>` : `<span class="tiny muted">T-${Math.max(0, (diffDays(dk, ng.date) || 0))}d</span>`}
+                </div>
+                ${dayT.map(t => `
+                  <div class="check-item ${t.done ? 'done' : ''} gt-plan" style="background:#07090d;padding:7px 9px;margin-bottom:5px">
+                    <button class="check-box" data-ng-toggle="${t.id}" style="width:19px;height:19px;min-width:19px">
+                      ${t.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                    </button>
+                    <div class="check-text">
+                      <div class="check-title small">${esc(t.topic)}</div>
+                      <span class="badge badge-neutral" style="margin-top:3px">${esc(getSubInfo(t.subjectId).short)}</span>
+                    </div>
+                    <button class="btn btn-xs" data-ng-del="${t.id}" style="border:none;background:transparent;color:var(--text-3)">✕</button>
+                  </div>
+                `).join('')}
+                <form class="row" data-ng-add="${dk}" style="margin-top:6px;gap:5px">
+                  <select style="width:110px;padding:6px;font-size:12px">${subjectOptionsHtml(ng.focusSubjects[idx % Math.max(1, ng.focusSubjects.length)] || 'general')}</select>
+                  <input type="text" placeholder="Add target for ${fmtDateShort(dk)}..." required style="padding:6px 9px;font-size:12.5px">
+                  <button type="submit" class="btn btn-xs btn-violet" style="flex-shrink:0">+ Add</button>
+                </form>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
     }
 
-    function startAlarmRing(completedMins) {
-      stopAlarm();
-      document.getElementById('alarmBannerText').textContent = `Time's up! +${completedMins}m Focus block logged.`;
-      document.getElementById('alarmBanner').classList.remove('hidden');
+    const el = document.getElementById('tab-gts');
+    el.innerHTML = html;
 
-      if (state.alarmEnabled) {
-        alarmRingCount = 0;
-        const ring = () => {
-          playChimeOnce();
-          if (navigator.vibrate) navigator.vibrate([350, 150, 350]);
-          alarmRingCount++;
-          if (alarmRingCount >= 20) {
-            clearInterval(alarmLoop);
-            alarmLoop = null;
+    el.querySelectorAll('[data-gtsub]').forEach(b => {
+      b.addEventListener('click', () => { ui.gtSubTab = b.dataset.gtsub; renderGts(); });
+    });
+
+    if (ui.gtSubTab === 'log') {
+      el.querySelectorAll('[data-gtexam]').forEach(b => {
+        b.addEventListener('click', () => { ui.gtExamFilter = b.dataset.gtexam; renderGts(); });
+      });
+      el.querySelectorAll('[data-gtmet]').forEach(b => {
+        b.addEventListener('click', () => { ui.gtMetric = b.dataset.gtmet; renderGts(); });
+      });
+      el.querySelectorAll('[data-gt-pt]').forEach(pt => {
+        pt.addEventListener('click', () => { ui.gtSelectedId = pt.dataset.gtPt; renderGts(); });
+      });
+      el.querySelector('#toggleGtFormBtn').addEventListener('click', () => {
+        ui.gtFormOpen = !ui.gtFormOpen; renderGts();
+      });
+      el.querySelectorAll('[data-exp-gt]').forEach(h => {
+        h.addEventListener('click', () => {
+          ui.gtExpandedId = ui.gtExpandedId === h.dataset.expGt ? null : h.dataset.expGt;
+          renderGts();
+        });
+      });
+      el.querySelectorAll('[data-del-gt]').forEach(b => {
+        b.addEventListener('click', () => {
+          if (confirm('Delete this Grand Test entry?')) {
+            state.gts = state.gts.filter(g => g.id !== b.dataset.delGt);
+            saveState(); renderGts();
           }
+        });
+      });
+
+      if (ui.gtFormOpen) {
+        const cInp = el.querySelector('#gtCorrect');
+        const wInp = el.querySelector('#gtIncorrect');
+        const uInp = el.querySelector('#gtUnatt');
+        const prev = el.querySelector('#gtLivePreview');
+        const updateLive = () => {
+          const m = computeGtMetrics(ui.gtFormExam, cInp.value, wInp.value);
+          uInp.value = m.unattempted;
+          prev.innerHTML = `
+            <div class="row-wrap small" style="justify-content:space-between;gap:8px">
+              <span>Score: <strong style="color:var(--accent)">${m.score}</strong></span>
+              <span>Accuracy: <strong style="color:var(--green)">${m.accuracy}%</strong></span>
+              <span>Negatives: <strong style="color:var(--rose)">-${m.negMarks}</strong></span>
+            </div>
+          `;
         };
-        ring();
-        alarmLoop = setInterval(ring, 1500);
-      }
+        updateLive();
+        cInp.addEventListener('input', updateLive);
+        wInp.addEventListener('input', updateLive);
 
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification('SteadyPG Focus Complete', {
-            body: `+${completedMins} minutes logged. Take a short break!`,
-            icon: './icon-192.png'
+        el.querySelectorAll('[data-gtfexam]').forEach(b => {
+          b.addEventListener('click', () => { ui.gtFormExam = b.dataset.gtfexam; renderGts(); });
+        });
+        el.querySelector('#toggleSubBreakBtn').addEventListener('click', () => {
+          ui.gtSubBreakdownOpen = !ui.gtSubBreakdownOpen; renderGts();
+        });
+
+        if (ui.gtSubBreakdownOpen) {
+          DEFAULT_SUBJECTS.forEach(s => {
+            const sc = el.querySelector(`[data-gtsub-c="${s.id}"]`);
+            const sw = el.querySelector(`[data-gtsub-w="${s.id}"]`);
+            const accEl = el.querySelector(`#gtAcc_${s.id}`);
+            const updSubAcc = () => {
+              const c = parseInt(sc.value, 10) || 0;
+              const w = parseInt(sw.value, 10) || 0;
+              accEl.textContent = (c + w) > 0 ? Math.round((c / (c + w)) * 100) + '%' : '—';
+            };
+            sc.addEventListener('input', updSubAcc);
+            sw.addEventListener('input', updSubAcc);
           });
-        } catch {}
-      }
-    }
+          el.querySelector('#syncSubTotalsBtn').addEventListener('click', () => {
+            let tc = 0, tw = 0;
+            DEFAULT_SUBJECTS.forEach(s => {
+              tc += parseInt(el.querySelector(`[data-gtsub-c="${s.id}"]`)?.value, 10) || 0;
+              tw += parseInt(el.querySelector(`[data-gtsub-w="${s.id}"]`)?.value, 10) || 0;
+            });
+            cInp.value = tc; wInp.value = tw; updateLive(); showToast(`Synced ${tc}R / ${tw}W from subjects`);
+          });
+        }
 
-    function stopAlarm() {
-      if (alarmLoop) {
-        clearInterval(alarmLoop);
-        alarmLoop = null;
-      }
-      if (navigator.vibrate) navigator.vibrate(0);
-      document.getElementById('alarmBanner').classList.add('hidden');
-    }
-
-    function testAlarm() {
-      unlockAudio();
-      playChimeOnce();
-      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-    }
-
-    function toggleAlarmSound() {
-      unlockAudio();
-      state.alarmEnabled = !state.alarmEnabled;
-      saveState();
-    }
-
-    async function requestNotifPermission() {
-      if (!('Notification' in window)) {
-        return alert('Browser notifications are not supported on this device, but the built-in alarm sound will still work.');
-      }
-      const perm = await Notification.requestPermission();
-      updateAlarmControlsUI();
-      if (perm === 'granted') {
-        new Notification('SteadyPG Alerts Active', {
-          body: 'You will be notified when your Focus timer finishes.',
-          icon: './icon-192.png'
+        el.querySelector('#gtLogForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const m = computeGtMetrics(ui.gtFormExam, cInp.value, wInp.value);
+          const subjects = {};
+          if (ui.gtSubBreakdownOpen) {
+            DEFAULT_SUBJECTS.forEach(s => {
+              const c = parseInt(el.querySelector(`[data-gtsub-c="${s.id}"]`)?.value, 10) || 0;
+              const w = parseInt(el.querySelector(`[data-gtsub-w="${s.id}"]`)?.value, 10) || 0;
+              if (c + w > 0) subjects[s.id] = { c, w };
+            });
+          }
+          const mistakes = {};
+          MISTAKE_CATS.forEach(c => {
+            mistakes[c.key] = parseInt(el.querySelector(`[data-gtmist="${c.key}"]`)?.value, 10) || 0;
+          });
+          const gtObj = {
+            id: uid(),
+            title: el.querySelector('#gtTitle').value.trim(),
+            date: el.querySelector('#gtDate').value || todayKey(),
+            exam: ui.gtFormExam,
+            ...m,
+            subjects,
+            mistakes,
+            notes: el.querySelector('#gtNotes').value.trim()
+          };
+          state.gts.push(gtObj);
+          ui.gtSelectedId = gtObj.id;
+          ui.gtFormOpen = false;
+          ui.gtSubBreakdownOpen = false;
+          saveState(); renderGts(); showToast('Grand Test logged');
         });
       }
-    }
+    } else {
+      // Next GT Plan Listeners
+      el.querySelector('#ngDate').addEventListener('change', e => { state.nextGt.date = e.target.value; saveState(); renderGts(); });
+      el.querySelector('#ngExam').addEventListener('change', e => { state.nextGt.exam = e.target.value; saveState(); renderGts(); });
+      el.querySelector('#ngTargetScore').addEventListener('change', e => { state.nextGt.targetScore = Number(e.target.value) || 0; saveState(); });
+      el.querySelector('#ngNote').addEventListener('input', e => { state.nextGt.strategyNote = e.target.value; saveState(); });
 
-    function updateAlarmControlsUI() {
-      const btn = document.getElementById('alarmToggleBtn');
-      btn.textContent = state.alarmEnabled ? 'Alarm: ON' : 'Alarm: OFF';
-      btn.className = 'btn sm ' + (state.alarmEnabled ? 'green' : 'danger');
+      el.querySelectorAll('[data-ng-sub]').forEach(b => {
+        b.addEventListener('click', () => {
+          const sid = b.dataset.ngSub;
+          const arr = state.nextGt.focusSubjects;
+          const idx = arr.indexOf(sid);
+          if (idx >= 0) arr.splice(idx, 1);
+          else arr.push(sid);
+          saveState(); renderGts();
+        });
+      });
 
-      const nBtn = document.getElementById('notifBtn');
-      if (!('Notification' in window)) {
-        nBtn.textContent = 'Alerts: N/A';
-      } else if (Notification.permission === 'granted') {
-        nBtn.textContent = 'Alerts: ON';
-        nBtn.className = 'btn sm green';
-      } else if (Notification.permission === 'denied') {
-        nBtn.textContent = 'Alerts: Blocked';
-        nBtn.className = 'btn sm danger';
-      } else {
-        nBtn.textContent = 'Allow Alerts';
-        nBtn.className = 'btn sm';
-      }
-    }
+      el.querySelector('#autoPickWeakBtn').addEventListener('click', () => {
+        const weak = getWeakestSubjectsFromGts().slice(0, 5).map(x => x.sid);
+        if (weak.length === 0) { showToast('Log a GT with subject breakdown first'); return; }
+        state.nextGt.focusSubjects = weak;
+        saveState(); renderGts(); showToast('Loaded weakest subjects from GTs');
+      });
 
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator && !wakeLockObj) {
-          wakeLockObj = await navigator.wakeLock.request('screen');
-          wakeLockObj.addEventListener('release', () => { wakeLockObj = null; });
+      el.querySelector('#autoGenPlanBtn').addEventListener('click', () => {
+        const tk = todayKey();
+        const ng = state.nextGt;
+        const daysLeft = diffDays(tk, ng.date);
+        if (daysLeft === null || daysLeft < 1) { showToast('Set a future Next GT Date first'); return; }
+        const subs = ng.focusSubjects.length ? ng.focusSubjects : ['path', 'phar', 'med'];
+        const span = Math.min(21, daysLeft);
+        for (let i = 0; i < span; i++) {
+          const dk = addDays(tk, i);
+          const already = state.targets.some(t => t.date === dk && t.isGtPlan);
+          if (already) continue;
+          if (i === span - 1) {
+            state.targets.push({
+              id: uid(), date: dk, subjectId: 'general', phase: 'r2',
+              topic: 'Rapid review of past GT mistakes & high-yield volatile tables',
+              done: false, isGtPlan: true
+            });
+          } else {
+            const sid = subs[i % subs.length];
+            const subObj = getSubInfo(sid);
+            state.targets.push({
+              id: uid(), date: dk, subjectId: sid, phase: 'r1',
+              topic: `${subObj.short}: Revise weak topics + 50 targeted PYQs`,
+              done: false, isGtPlan: true
+            });
+          }
         }
-      } catch {}
-    }
+        saveState(); renderGts(); showToast('Daily Next GT targets generated');
+      });
 
-    function releaseWakeLock() {
-      try {
-        if (wakeLockObj) {
-          wakeLockObj.release();
-          wakeLockObj = null;
+      el.querySelector('#clearPlanBtn').addEventListener('click', () => {
+        if (confirm('Clear all upcoming Next GT Plan targets?')) {
+          const tk = todayKey();
+          state.targets = state.targets.filter(t => !(t.isGtPlan && t.date >= tk));
+          saveState(); renderGts(); showToast('Next GT Plan targets cleared');
         }
-      } catch {}
-    }
+      });
 
-    function updateTimerUI() {
-      const m = String(Math.floor(remainingSecs / 60)).padStart(2, '0');
-      const s = String(remainingSecs % 60).padStart(2, '0');
-      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
-      document.getElementById('timerModeBadge').textContent = `${presetMins}m Focus`;
-      document.getElementById('timerStartBtn').textContent = timerInterval ? 'Pause' : 'Start';
+      el.querySelectorAll('[data-ng-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = state.targets.find(x => x.id === btn.dataset.ngToggle);
+          if (t) { t.done = !t.done; saveState(); renderGts(); }
+        });
+      });
+      el.querySelectorAll('[data-ng-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.targets = state.targets.filter(x => x.id !== btn.dataset.ngDel);
+          saveState(); renderGts();
+        });
+      });
+      el.querySelectorAll('[data-ng-add]').forEach(form => {
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const dk = form.dataset.ngAdd;
+          const sid = form.querySelector('select').value;
+          const topic = form.querySelector('input').value.trim();
+          if (!topic) return;
+          state.targets.push({
+            id: uid(), date: dk, subjectId: sid, phase: 'r1', topic, done: false, isGtPlan: true
+          });
+          saveState(); renderGts();
+        });
+      });
     }
+  }
 
-    function tickTimer() {
-      if (!timerEndTime) return;
-      remainingSecs = Math.max(0, Math.round((timerEndTime - Date.now()) / 1000));
-      updateTimerUI();
-      if (remainingSecs <= 0) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        timerEndTime = null;
-        releaseWakeLock();
-        const completed = presetMins;
-        const d = todayStr();
-        state.focusMinutesByDay[d] = (state.focusMinutesByDay[d] || 0) + completed;
-        state.focusBlocksByDay[d] = (state.focusBlocksByDay[d] || 0) + 1;
-        remainingSecs = presetMins * 60;
-        updateTimerUI();
-        saveState();
-        startAlarmRing(completed);
-      }
+  // ==================== SETTINGS MODAL ====================
+  function openSettings() {
+    const s = state.settings;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const sheet = document.getElementById('settingsSheet');
+    sheet.innerHTML = `
+      <div class="row" style="justify-content:space-between;margin-bottom:14px">
+        <strong style="font-size:16px">Settings & Backup</strong>
+        <button class="btn btn-xs" id="closeSettingsBtn">Done</button>
+      </div>
+
+      <div class="inspector-box" style="margin:0 0 14px">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <div class="small" style="font-weight:700">App Mode: ${isStandalone ? '<span style="color:var(--green)">Full-Screen Installed App</span>' : '<span style="color:var(--accent)">Browser Tab</span>'}</div>
+            <div class="tiny muted">${isStandalone ? 'Running offline-ready via Service Worker.' : 'Install from Chrome menu or tap Install when shown.'}</div>
+          </div>
+          ${deferredPrompt ? `<button class="btn btn-xs btn-primary" id="modalInstallBtn">Install App</button>` : ''}
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>INI-CET Exam Date</label>
+          <input id="setInicet" type="date" value="${s.inicetDate || ''}">
+        </div>
+        <div class="field">
+          <label>NEET-PG Exam Date (optional)</label>
+          <input id="setNeet" type="date" value="${s.neetDate || ''}">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Daily Non-Negotiable #1</label>
+        <input id="setNn0" type="text" value="${esc(s.nonNegLabels[0])}">
+      </div>
+      <div class="field">
+        <label>Daily Non-Negotiable #2</label>
+        <input id="setNn1" type="text" value="${esc(s.nonNegLabels[1])}">
+      </div>
+      <div class="field">
+        <label>Daily Non-Negotiable #3</label>
+        <input id="setNn2" type="text" value="${esc(s.nonNegLabels[2])}">
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label>Consistent At</label>
+          <select id="setThresh">
+            <option value="1" ${s.consistentThreshold == 1 ? 'selected' : ''}>1 of 3</option>
+            <option value="2" ${s.consistentThreshold == 2 ? 'selected' : ''}>2 of 3</option>
+            <option value="3" ${s.consistentThreshold == 3 ? 'selected' : ''}>3 of 3</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>MCQ Target/day</label>
+          <input id="setMcqT" type="number" min="10" max="500" value="${s.dailyMcqTarget}">
+        </div>
+        <div class="field">
+          <label>Hours Goal/day</label>
+          <input id="setHrsT" type="number" min="1" max="18" value="${s.dailyHoursTarget}">
+        </div>
+      </div>
+
+      <button id="saveSettingsBtn" class="btn btn-primary" style="width:100%;margin-bottom:14px">Save Settings</button>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px">
+        <div class="tiny muted" style="font-weight:700;text-transform:uppercase;margin-bottom:8px">Offline Data Backup (Phone ↔ Tablet)</div>
+        <div class="grid-2" style="margin-bottom:10px">
+          <button id="exportJsonBtn" class="btn">Export JSON</button>
+          <button id="importJsonBtn" class="btn">Import JSON</button>
+          <input id="importFileInp" type="file" accept=".json,application/json" style="display:none">
+        </div>
+        <button id="resetAllBtn" class="btn btn-danger" style="width:100%">Reset All Local Data</button>
+      </div>
+    `;
+
+    const modal = document.getElementById('settingsModal');
+    modal.classList.add('open');
+
+    sheet.querySelector('#closeSettingsBtn').addEventListener('click', closeSettings);
+    if (sheet.querySelector('#modalInstallBtn')) {
+      sheet.querySelector('#modalInstallBtn').addEventListener('click', triggerInstallPrompt);
     }
+    sheet.querySelector('#saveSettingsBtn').addEventListener('click', () => {
+      state.settings.inicetDate = sheet.querySelector('#setInicet').value;
+      state.settings.neetDate = sheet.querySelector('#setNeet').value;
+      state.settings.nonNegLabels = [
+        sheet.querySelector('#setNn0').value.trim() || 'Daily MCQs / PYQ block',
+        sheet.querySelector('#setNn1').value.trim() || 'Core Revision / Reading block',
+        sheet.querySelector('#setNn2').value.trim() || 'Review mistakes & weak topics'
+      ];
+      state.settings.consistentThreshold = Number(sheet.querySelector('#setThresh').value) || 2;
+      state.settings.dailyMcqTarget = Math.max(10, Number(sheet.querySelector('#setMcqT').value) || 100);
+      state.settings.dailyHoursTarget = Math.max(1, Number(sheet.querySelector('#setHrsT').value) || 8);
+      saveState(); closeSettings(); renderActiveTab(); showToast('Settings saved');
+    });
 
-    function setPreset(mins) {
-      stopAlarm();
-      clearInterval(timerInterval);
-      timerInterval = null;
-      timerEndTime = null;
-      releaseWakeLock();
-      presetMins = mins;
-      remainingSecs = mins * 60;
-      updateTimerUI();
-    }
-
-    function adjustTimerMins(delta) {
-      stopAlarm();
-      if (!timerInterval && !timerEndTime && remainingSecs === presetMins * 60) {
-        presetMins = Math.max(5, Math.min(240, presetMins + delta));
-        remainingSecs = presetMins * 60;
-      } else {
-        const nextRem = Math.max(60, Math.min(240 * 60, remainingSecs + delta * 60));
-        const actualDeltaMins = Math.round((nextRem - remainingSecs) / 60);
-        remainingSecs = nextRem;
-        presetMins = Math.max(5, Math.min(240, presetMins + actualDeltaMins));
-        if (timerEndTime) {
-          timerEndTime = Date.now() + remainingSecs * 1000;
-        }
-      }
-      updateTimerUI();
-    }
-
-    function toggleTimer() {
-      stopAlarm();
-      unlockAudio();
-      if (timerInterval) {
-        tickTimer();
-        clearInterval(timerInterval);
-        timerInterval = null;
-        timerEndTime = null;
-        releaseWakeLock();
-        updateTimerUI();
-        return;
-      }
-      timerEndTime = Date.now() + remainingSecs * 1000;
-      timerInterval = setInterval(tickTimer, 1000);
-      requestWakeLock();
-      updateTimerUI();
-    }
-
-    function resetTimer() {
-      stopAlarm();
-      clearInterval(timerInterval);
-      timerInterval = null;
-      timerEndTime = null;
-      releaseWakeLock();
-      remainingSecs = presetMins * 60;
-      updateTimerUI();
-    }
-
-    // GT Log
-    function addGT() {
-      const name = document.getElementById('gtName').value.trim();
-      const date = document.getElementById('gtDate').value || todayStr();
-      const correct = Math.max(0, parseInt(document.getElementById('gtCorrect').value || '0', 10) || 0);
-      const wrong = Math.max(0, parseInt(document.getElementById('gtWrong').value || '0', 10) || 0);
-      const notes = document.getElementById('gtNotes').value.trim();
-      if (!name) return alert('Enter a test name.');
-      const score = correct * 4 - wrong;
-      state.gts.unshift({ id: Date.now(), name, date, correct, wrong, score, notes });
-      document.getElementById('gtName').value = '';
-      document.getElementById('gtCorrect').value = '';
-      document.getElementById('gtWrong').value = '';
-      document.getElementById('gtNotes').value = '';
-      saveState();
-    }
-
-    function deleteGT(id) {
-      state.gts = state.gts.filter(x => x.id !== id);
-      saveState();
-    }
-
-    // Settings & Backup
-    function openSettings() {
-      document.getElementById('ghTokenInput').value = syncCfg.token || '';
-      document.getElementById('inicetInput').value = state.inicetDate || '';
-      document.getElementById('neetInput').value = state.neetDate || '';
-      document.getElementById('mcqGoalInput').value = state.dailyMcqGoal || 100;
-      document.getElementById('pyqGoalInput').value = state.dailyPyqGoal || 50;
-      document.getElementById('nonNegInput').value = (state.nonNegotiables || []).join('\n');
-      document.getElementById('settingsModal').classList.remove('hidden');
-    }
-
-    function closeSettings() {
-      document.getElementById('settingsModal').classList.add('hidden');
-    }
-
-    function saveExamSettings() {
-      state.inicetDate = document.getElementById('inicetInput').value;
-      state.neetDate = document.getElementById('neetInput').value;
-      state.dailyMcqGoal = Math.max(1, parseInt(document.getElementById('mcqGoalInput').value || '100', 10) || 100);
-      state.dailyPyqGoal = Math.max(1, parseInt(document.getElementById('pyqGoalInput').value || '50', 10) || 50);
-      const lines = document.getElementById('nonNegInput').value.split('\n').map(s => s.trim()).filter(Boolean);
-      if (lines.length) state.nonNegotiables = lines;
-      saveState();
-      closeSettings();
-    }
-
-    function exportJSON() {
+    sheet.querySelector('#exportJsonBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `steadypg-backup-${todayStr()}.json`;
+      a.href = url;
+      a.download = `steadypg-backup-${todayKey()}.json`;
+      document.body.appendChild(a);
       a.click();
-    }
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup exported');
+    });
 
-    function importJSON(e) {
-      const file = e.target.files[0];
+    const fInp = sheet.querySelector('#importFileInp');
+    sheet.querySelector('#importJsonBtn').addEventListener('click', () => fInp.click());
+    fInp.addEventListener('change', () => {
+      const file = fInp.files && fInp.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          state = normalizeState(parsed);
-          saveState();
-          closeSettings();
-          alert('Backup restored!');
-        } catch {
-          alert('Invalid JSON backup file.');
+          state = mergeState(makeDefaultState(), parsed);
+          saveState(); closeSettings(); renderActiveTab(); showToast('Backup restored successfully');
+        } catch (e) {
+          showToast('Invalid JSON backup file');
         }
       };
       reader.readAsText(file);
-    }
-
-    function renderCalendar() {
-      const year = calViewDate.getFullYear();
-      const month = calViewDate.getMonth();
-      document.getElementById('calMonthLabel').textContent = new Date(year, month, 1).toLocaleDateString(undefined, {
-        month: 'long', year: 'numeric'
-      });
-
-      const firstDow = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const tKey = todayStr();
-
-      let cells = '';
-      for (let i = 0; i < firstDow; i++) cells += `<div class="cal-day empty"></div>`;
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const mcqs = state.dailyMcqs[key] || 0;
-        const pyqs = state.dailyPyqs[key] || 0;
-        const sched = state.calendarSchedule[key] || '';
-        const note = state.calendarNotes[key] || '';
-        const isIni = key === state.inicetDate;
-        const isNeet = key === state.neetDate;
-        const active = isDayActive(key);
-
-        let badgeHtml = '';
-        if (isIni) badgeHtml = `<div class="cal-tag exam">INI-CET</div>`;
-        else if (isNeet) badgeHtml = `<div class="cal-tag exam">NEET-PG</div>`;
-        else if (sched) badgeHtml = `<div class="cal-tag">${escapeHtml(sched)}</div>`;
-        else if (note) badgeHtml = `<div class="cal-tag">${escapeHtml(note)}</div>`;
-
-        const qSummary = (mcqs || pyqs) ? `${mcqs}M/${pyqs}P` : '';
-
-        cells += `
-          <div class="cal-day ${key === tKey ? 'today' : ''} ${key === selectedCalDate ? 'selected' : ''} ${active ? 'active-day' : ''}" onclick="selectCalDate('${key}')">
-            <div class="cal-num">${day}</div>
-            ${badgeHtml}
-            <div class="cal-stats">${qSummary}</div>
-          </div>
-        `;
-      }
-      document.getElementById('calDaysGrid').innerHTML = cells;
-
-      document.getElementById('calSelectedTitle').textContent = `Day Details • ${selectedCalDate}`;
-      const sMcq = state.dailyMcqs[selectedCalDate] || 0;
-      const sPyq = state.dailyPyqs[selectedCalDate] || 0;
-      const sFocus = state.focusMinutesByDay[selectedCalDate] || 0;
-      document.getElementById('calDayStatusBadge').textContent = `${sMcq} MCQs • ${sPyq} PYQs`;
-      document.getElementById('calDayMcq').textContent = sMcq;
-      document.getElementById('calDayPyq').textContent = sPyq;
-      document.getElementById('calDayFocus').textContent = `${sFocus}m`;
-      document.getElementById('calSubjSelect').value = state.calendarSchedule[selectedCalDate] || '';
-      document.getElementById('calNoteInput').value = state.calendarNotes[selectedCalDate] || '';
-    }
-
-    function formatCountdownSub(days) {
-      if (days === null) return 'Tap to set date';
-      if (days < 0) return 'Exam date passed • tap to update';
-      if (days === 0) return 'Exam Day!';
-      return `${Math.floor(days / 7)}w ${days % 7}d remaining • tap to edit`;
-    }
-
-    function renderAll() {
-      const d = todayStr();
-      document.getElementById('todayLabel').textContent = new Date().toLocaleDateString(undefined, {
-        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
-      });
-
-      const subjOpts = ['General', ...state.subjects.map(s => s.name)];
-      const targetSubjEl = document.getElementById('targetSubject');
-      if (targetSubjEl.options.length !== subjOpts.length) {
-        targetSubjEl.innerHTML = subjOpts.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-      }
-      const calSubjEl = document.getElementById('calSubjSelect');
-      if (calSubjEl.options.length !== state.subjects.length + 1) {
-        calSubjEl.innerHTML = `<option value="">-- None --</option>` + state.subjects.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
-      }
-
-      const ini = daysUntil(state.inicetDate);
-      document.getElementById('inicetDays').textContent = ini !== null ? `${Math.max(0, ini)}d` : '--d';
-      document.getElementById('inicetDateBadge').textContent = state.inicetDate || 'Not set';
-      document.getElementById('inicetSub').textContent = formatCountdownSub(ini);
-
-      const neet = daysUntil(state.neetDate);
-      document.getElementById('neetDays').textContent = neet !== null ? `${Math.max(0, neet)}d` : '--d';
-      document.getElementById('neetDateBadge').textContent = state.neetDate || 'Not set';
-      document.getElementById('neetSub').textContent = formatCountdownSub(neet);
-
-      const mcqToday = state.dailyMcqs[d] || 0;
-      const mcqGoal = state.dailyMcqGoal || 100;
-      document.getElementById('mcqTodayVal').textContent = mcqToday;
-      document.getElementById('mcqGoalLbl').textContent = mcqGoal;
-      document.getElementById('mcqBadge').textContent = `${mcqToday} / ${mcqGoal}`;
-      document.getElementById('mcqBar').style.width = `${Math.min(100, Math.round((mcqToday / mcqGoal) * 100))}%`;
-
-      const pyqToday = state.dailyPyqs[d] || 0;
-      const pyqGoal = state.dailyPyqGoal || 50;
-      document.getElementById('pyqTodayVal').textContent = pyqToday;
-      document.getElementById('pyqGoalLbl').textContent = pyqGoal;
-      document.getElementById('pyqBadge').textContent = `${pyqToday} / ${pyqGoal}`;
-      document.getElementById('pyqBar').style.width = `${Math.min(100, Math.round((pyqToday / pyqGoal) * 100))}%`;
-
-      const streaks = calcStreaks();
-      document.getElementById('streakBadge').textContent = `${streaks.current}d streak`;
-      document.getElementById('bestStreakBadge').textContent = `Best: ${streaks.best}d`;
-      const checks = state.dailyChecks[d] || {};
-      document.getElementById('nonNegList').innerHTML = (state.nonNegotiables || []).map((txt, i) => `
-        <div class="item ${checks[i] ? 'done' : ''}" onclick="toggleNonNeg(${i})">
-          <div class="check">${checks[i] ? '✓' : ''}</div>
-          <div class="item-main"><div class="item-text">${escapeHtml(txt)}</div></div>
-        </div>
-      `).join('');
-
-      const doneTargets = state.targets.filter(t => t.done).length;
-      document.getElementById('targetProgress').textContent = `${doneTargets} / ${state.targets.length}`;
-      document.getElementById('targetList').innerHTML = state.targets.map(t => `
-        <div class="item ${t.done ? 'done' : ''}">
-          <div class="check" onclick="toggleTarget(${t.id})">${t.done ? '✓' : ''}</div>
-          <div class="item-main" onclick="toggleTarget(${t.id})">
-            <div class="item-text">${escapeHtml(t.text)}</div>
-            <div class="item-meta">${escapeHtml(t.subject)} • ${t.date || ''}</div>
-          </div>
-          <button class="del-btn" onclick="deleteTarget(${t.id})">✕</button>
-        </div>
-      `).join('');
-
-      document.getElementById('planEndInput').value = state.planEndDate || '';
-      const totalAssigned = state.subjects.reduce((s, x) => s + (x.assignedDays || 0), 0);
-      const totalDoneDays = state.subjects.reduce((s, x) => s + (x.completedDays || 0), 0);
-      const daysToEnd = daysUntil(state.planEndDate);
-      document.getElementById('subjTotalBadge').textContent = `${totalDoneDays} / ${totalAssigned} days`;
-      document.getElementById('durationSummaryHint').textContent = daysToEnd !== null
-        ? `${Math.max(0, daysToEnd)} calendar days left until ${state.planEndDate} • ${Math.max(0, totalAssigned - totalDoneDays)} subject days remaining.`
-        : 'Set a target completion date or edit subject days below.';
-
-      document.getElementById('subjectList').innerHTML = state.subjects.map(s => {
-        const pct = s.assignedDays ? Math.min(100, Math.round((s.completedDays / s.assignedDays) * 100)) : 0;
-        return `
-          <div class="subj-card">
-            <div class="subj-top">
-              <span class="subj-name">${escapeHtml(s.name)}</span>
-              <select style="max-width:130px;padding:5px 8px;font-size:12px;" onchange="updateSubjectStatus('${s.id}', this.value)">
-                <option ${s.status === 'Pending' ? 'selected' : ''}>Pending</option>
-                <option ${s.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
-                <option ${s.status === 'Done' ? 'selected' : ''}>Done</option>
-              </select>
-            </div>
-            <div class="progress-wrap" style="margin:6px 0;"><div class="progress-fill green" style="width:${pct}%"></div></div>
-            <div class="subj-controls">
-              <span>Done:</span>
-              <button class="btn sm" onclick="stepSubjectField('${s.id}', 'completedDays', -1)">-1</button>
-              <input type="number" min="0" inputmode="numeric" class="num-mini" value="${s.completedDays}" onchange="updateSubjectDays('${s.id}', 'completedDays', this.value)" />
-              <button class="btn sm" onclick="stepSubjectField('${s.id}', 'completedDays', 1)">+1</button>
-              <span style="margin-left:6px;">Assigned Days:</span>
-              <button class="btn sm" onclick="stepSubjectField('${s.id}', 'assignedDays', -1)">-1</button>
-              <input type="number" min="1" inputmode="numeric" class="num-mini" value="${s.assignedDays}" onchange="updateSubjectDays('${s.id}', 'assignedDays', this.value)" />
-              <button class="btn sm" onclick="stepSubjectField('${s.id}', 'assignedDays', 1)">+1</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const activePlan = state.revisionPlans.find(p => p.id === state.activePlanId) || state.revisionPlans[0];
-      state.activePlanId = activePlan.id;
-      document.getElementById('revPlanTabs').innerHTML = state.revisionPlans.map(p => {
-        const cCount = state.subjects.filter(s => p.completed && p.completed[s.id]).length;
-        return `<button class="plan-pill ${p.id === activePlan.id ? 'active' : ''}" onclick="selectRevPlan('${p.id}')">${escapeHtml(p.name)} (${cCount}/${state.subjects.length})</button>`;
-      }).join('');
-      document.getElementById('revPlanNameEdit').value = activePlan.name;
-      document.getElementById('revPlanDaysEdit').value = activePlan.targetDays || 15;
-      const revDoneCount = state.subjects.filter(s => activePlan.completed && activePlan.completed[s.id]).length;
-      const revPct = Math.round((revDoneCount / state.subjects.length) * 100);
-      document.getElementById('revPlanBar').style.width = `${revPct}%`;
-      document.getElementById('revPlanStats').textContent = `${revDoneCount} / ${state.subjects.length} subjects completed (${revPct}%) • Cycle target: ${activePlan.targetDays || 15} days`;
-
-      document.getElementById('revSubjectList').innerHTML = state.subjects.map(s => {
-        const isDone = !!(activePlan.completed && activePlan.completed[s.id]);
-        return `
-          <div class="item ${isDone ? 'done' : ''}" onclick="togglePlanSubject('${s.id}')">
-            <div class="check">${isDone ? '✓' : ''}</div>
-            <div class="item-main">
-              <div class="item-text">${escapeHtml(s.name)}</div>
-              <div class="item-meta">${isDone ? 'Completed in ' + escapeHtml(activePlan.name) : 'Tap to mark revised'}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const pendingRev = state.revisions.filter(r => !r.done).length;
-      document.getElementById('revCountBadge').textContent = `${pendingRev} due`;
-      document.getElementById('revList').innerHTML = state.revisions.map(r => `
-        <div class="item ${r.done ? 'done' : ''}">
-          <div class="check" onclick="toggleRevision(${r.id})">${r.done ? '✓' : ''}</div>
-          <div class="item-main" onclick="toggleRevision(${r.id})">
-            <div class="item-text">${escapeHtml(r.text)}</div>
-            <div class="item-meta">${escapeHtml(r.tag)}</div>
-          </div>
-          <button class="del-btn" onclick="deleteRevision(${r.id})">✕</button>
-        </div>
-      `).join('');
-
-      const minsToday = state.focusMinutesByDay[d] || 0;
-      const blocksToday = state.focusBlocksByDay[d] || 0;
-      const totalMins = Object.values(state.focusMinutesByDay).reduce((a, b) => a + b, 0);
-      document.getElementById('focusMinsToday').textContent = `${minsToday}m`;
-      document.getElementById('focusBlocksToday').textContent = blocksToday;
-      document.getElementById('focusTotalHours').textContent = `${(totalMins / 60).toFixed(1)}h`;
-      updateAlarmControlsUI();
-      updateTimerUI();
-
-      const best = state.gts.length ? Math.max(...state.gts.map(g => g.score)) : null;
-      document.getElementById('gtBestBadge').textContent = best !== null ? `Best: ${best}` : 'Best: --';
-      document.getElementById('gtList').innerHTML = state.gts.map(g => `
-        <div class="item">
-          <div class="item-main">
-            <div class="item-text">${escapeHtml(g.name)} — <strong>${g.score}</strong> pts</div>
-            <div class="item-meta">${g.date} • ${g.correct}C / ${g.wrong}W ${g.notes ? '• ' + escapeHtml(g.notes) : ''}</div>
-          </div>
-          <button class="del-btn" onclick="deleteGT(${g.id})">✕</button>
-        </div>
-      `).join('');
-
-      renderCalendar();
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
-    }
-
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('installBtn').classList.remove('hidden');
-    });
-    document.getElementById('installBtn').addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById('installBtn').classList.add('hidden');
     });
 
-    if ('serviceWorker' in navigator) {
+    sheet.querySelector('#resetAllBtn').addEventListener('click', () => {
+      if (confirm('Erase ALL SteadyPG logs, targets, subjects, and GTs on this device? Export a backup first!')) {
+        state = makeDefaultState();
+        saveState(); closeSettings(); renderActiveTab(); showToast('All data reset');
+      }
+    });
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('open');
+  }
+
+  // ==================== NAVIGATION & LIFECYCLE ====================
+  function renderActiveTab() {
+    document.getElementById('headerDateLabel').textContent = fmtDateFull(todayKey());
+    if (ui.activeTab === 'today') renderToday();
+    else if (ui.activeTab === 'calendar') renderCalendar();
+    else if (ui.activeTab === 'focus') renderFocus();
+    else if (ui.activeTab === 'subjects') renderSubjects();
+    else if (ui.activeTab === 'gts') renderGts();
+  }
+
+  function switchTab(tab) {
+    ui.activeTab = tab;
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    renderActiveTab();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.getElementById('settingsBtn').addEventListener('click', openSettings);
+  document.getElementById('settingsModal').addEventListener('click', e => {
+    if (e.target.id === 'settingsModal') closeSettings();
+  });
+
+  // Live ticker for Focus timer
+  setInterval(() => {
+    if (ui.activeTab === 'focus' && state.timer.running) {
+      updateTimerDisplayOnly();
+    }
+  }, 250);
+
+  // ==================== PWA SERVICE WORKER & INSTALL PROMPT ====================
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('pwaInstallBtn');
+
+  async function triggerInstallPrompt() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+    if (choice && choice.outcome === 'accepted') {
+      showToast('Installing SteadyPG...');
+    }
+  }
+
+  installBtn.addEventListener('click', triggerInstallPrompt);
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'inline-flex';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+    showToast('SteadyPG installed!');
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-
-    window.addEventListener('online', () => syncNow(false));
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        tickTimer();
-        if (timerInterval) requestWakeLock();
-        syncNow(false);
-      }
     });
+  }
 
-    renderAll();
-    if (syncCfg.token) syncNow(false);
-  </script>
+  // Initial render
+  renderActiveTab();
+})();
+</script>
+<script src="pro-v4.js"></script>
+<script src="revision-cycles.js"></script>
+
 </body>
 </html>
