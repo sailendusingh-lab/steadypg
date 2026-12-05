@@ -1657,6 +1657,80 @@
     const selLastTxt = selLast ? `${selLast.c}C / ${selLast.w}W / ${selLast.s}S` : '—';
     const totalMistakes = ext.mistakeTags.reduce((s, m) => s + (m.count || 0), 0);
 
+        const INICET_CORE = new Set([
+      'Anat', 'Physio', 'Biochem',
+      'Patho', 'Pharma', 'Micro', 'FMT',
+      'PSM', 'Med', 'Surg', 'OBG', 'Peds'
+    ]);
+
+    const gtsWithSubj = subjPool.filter(g => g.subjectScores && Object.keys(g.subjectScores).length > 0);
+    const latestSubjGt = gtsWithSubj.length ? gtsWithSubj[gtsWithSubj.length - 1] : null;
+    let focusPlanHtml = '';
+
+    if (latestSubjGt) {
+      const isInicet = latestSubjGt.exam === 'INI-CET';
+      const ranked = Object.entries(latestSubjGt.subjectScores)
+        .map(([subj, d]) => {
+          const c = Number(d.c || 0), w = Number(d.w || 0), s = Number(d.s || 0);
+          const misses = w + s;
+          const isCore = INICET_CORE.has(subj);
+          const weight = (isInicet && isCore) ? 1.5 : 1.0;
+          const priority = (w * 1.5 + s) * weight;
+          return { subj, c, w, s, misses, isCore, priority };
+        })
+        .filter(x => x.misses > 0)
+        .sort((a, b) => b.priority - a.priority)
+        .slice(0, 5);
+
+      focusPlanHtml = `
+        <div class="spg-card">
+          <div class="spg-card-head">
+            <div>
+              <div class="spg-title" style="color:#f59e0b;">Next GT Focus Plan — Based on ${esc(latestSubjGt.label)} (${latestSubjGt.exam})</div>
+              <div class="spg-sub">${isInicet ? 'Prioritizing INI-CET Core 12 (Pre/Para + Med, Surg, OBG, PSM, Peds)' : 'Ranked by Wrong + Skipped count'}</div>
+            </div>
+            <span class="spg-badge spg-badge-amber">Top ${ranked.length} Targets</span>
+          </div>
+          ${ranked.length === 0 ? '<div class="spg-sub">Zero misses logged in your latest GT.</div>' : ranked.map(item => {
+            const col = SUBJECT_COLORS[item.subj] || '#38bdf8';
+            let tag = 'Mixed Leak & Gap';
+            let action = 'Audit wrong Qs first, then revise missed high-yield topics.';
+            if (item.w > item.s) {
+              tag = 'Negative-Marking Leak';
+              action = 'Review wrong Qs, 50-50 traps & PYQ explanations before next GT.';
+            } else if (item.s > item.w) {
+              tag = 'Coverage / Recall Gap';
+              action = 'Do a Rapid Revision / BTR pass on high-yield chapters.';
+            }
+            return `
+              <div class="spg-task-item" style="border-left:3px solid ${col};align-items:flex-start;">
+                <div style="flex:1;min-width:0;">
+                  <div class="spg-row" style="margin-bottom:3px;">
+                    <span class="spg-badge" style="background:${col}22;color:${col};">${item.subj}</span>
+                    ${isInicet && item.isCore ? '<span class="spg-badge spg-badge-amber">INI-CET Core</span>' : ''}
+                    <span style="font-size:12px;font-weight:700;color:#f1f5f9;">${item.c}C / ${item.w}W / ${item.s}S</span>
+                  </div>
+                  <div style="font-size:12px;font-weight:600;color:var(--accent);">${tag}</div>
+                  <div class="spg-sub">${action}</div>
+                </div>
+                <button type="button" class="spg-btn spg-btn-accent" style="padding:4px 8px;font-size:11px;" data-plan-subj="${item.subj}" data-plan-tag="${esc(tag)}">+ Plan</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else {
+      focusPlanHtml = `
+        <div class="spg-card">
+          <div class="spg-card-head" style="margin-bottom:4px;">
+            <span class="spg-title" style="color:#f59e0b;">Next GT Focus Plan</span>
+            <span class="spg-badge spg-badge-amber">INI-CET Core Weighted</span>
+          </div>
+          <div class="spg-sub">Log a GT with subject-wise C / W / S above to auto-generate your weak-subject improvement plan.</div>
+        </div>
+      `;
+    }
+
     const metricLabel = (m) => m === 'score' ? 'Score' : m === 'correct' ? 'Correct' : m === 'wrong' ? 'Wrong' : 'Skipped';
 
     wrap.innerHTML = `
@@ -1743,6 +1817,7 @@
           ${buildSvgLineChart(neetPts, ext.graphMetricNeet === 'score' ? neetExam.targetScore : 0, '#10b981', false)}
         </div>
       </div>
+      ${focusPlanHtml}
 
       <div class="spg-card">
         <div class="spg-card-head">
@@ -1845,7 +1920,28 @@
       if (e.target.id === 'spg-gt-exam') updateAutoScore();
     };
 
-    wrap.onclick = (e) => {
+    wrap.onclick = (e) => {      const planBtn = e.target.closest('button[data-plan-subj]');
+      if (planBtn) {
+        const subj = planBtn.getAttribute('data-plan-subj');
+        const tag = planBtn.getAttribute('data-plan-tag');
+        const tmrw = new Date();
+        tmrw.setDate(tmrw.getDate() + 1);
+        const iso = dateToISO(tmrw);
+        if (!ext.calendarEvents[iso]) ext.calendarEvents[iso] = [];
+        ext.calendarEvents[iso].push({
+          id: 'ev_' + Date.now(),
+          title: `GT Fix (${tag}): ${subj}`,
+          subject: subj,
+          type: 'Revision',
+          time: '',
+          done: false
+        });
+        saveExt();
+        planBtn.textContent = 'Planned ✓';
+        planBtn.disabled = true;
+        return;
+      }
+
       if (e.target.id === 'spg-toggle-gtform') {
         ext.showGtForm = !ext.showGtForm;
         saveExt();
