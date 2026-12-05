@@ -1290,52 +1290,106 @@
   }
 
   function enhanceFocusTimer(activeTab) {
-    if (activeTab !== 'focus') return;
-    const startBtn = Array.from(document.querySelectorAll('button')).find(b =>
-      !b.closest('#spg-anchor-view') && /^(Start|Resume|Start Focus|Start Timer)$/i.test(b.textContent.trim())
+  if (activeTab !== 'focus') return;
+  const startBtn = Array.from(document.querySelectorAll('button')).find(
+    (b) => !b.closest('#spg-anchor-view') && /^(Start|Resume|Pause|Start Focus|Start Timer)$/i.test(b.textContent.trim())
+  );
+  if (!startBtn) return;
+
+  const host = startBtn.closest('section, div[class*="card"], div[class*="timer"], main') || startBtn.parentElement.parentElement;
+  if (!host || host.querySelector('[data-spg-timer-bar]')) return;
+
+  let customSec = null;
+  let customInterval = null;
+  let customRunning = false;
+
+  const getClockEl = () =>
+    Array.from(host.querySelectorAll('*')).find(
+      (el) => el.children.length === 0 && /^\d{1,3}:\d{2}$/.test(el.textContent.trim())
     );
-    if (!startBtn) return;
 
-    const host = startBtn.closest('section, div[class*="card"], div[class*="timer"], main') || startBtn.parentElement.parentElement;
-    if (!host || host.querySelector('[data-spg-timer-bar]')) return;
+  const renderClock = (sec) => {
+    const clockEl = getClockEl();
+    if (!clockEl) return;
+    const mm = Math.floor(sec / 60);
+    const ss = sec % 60;
+    clockEl.textContent = `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+  };
 
-    const bar = document.createElement('div');
-    bar.setAttribute('data-spg-timer-bar', '1');
-    bar.className = 'spg-row';
-    bar.style.justifyContent = 'center';
-    bar.style.margin = '10px 0';
-    bar.innerHTML = `
-      <span class="spg-sub" style="font-weight:600;">Block Timer:</span>
-      <button type="button" class="spg-btn spg-btn-danger" data-tmin="-5">-5 min</button>
-      <button type="button" class="spg-btn spg-btn-green" data-tmin="5">+5 min</button>
-    `;
+  const stopCustom = () => {
+    if (customInterval) {
+      clearInterval(customInterval);
+      customInterval = null;
+    }
+    customRunning = false;
+  };
 
-    bar.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-tmin]');
-      if (!btn) return;
-      const deltaMin = Number(btn.getAttribute('data-tmin'));
+  const bar = document.createElement('div');
+  bar.setAttribute('data-spg-timer-bar', '1');
+  bar.className = 'spg-row';
+  bar.style.justifyContent = 'center';
+  bar.style.margin = '10px 0';
+  bar.innerHTML = `
+    <span class="spg-sub" style="font-weight:600;">Block Timer:</span>
+    <button type="button" class="spg-btn spg-btn-danger" data-tmin="-5">-5 min</button>
+    <button type="button" class="spg-btn spg-btn-green" data-tmin="5">+5 min</button>
+  `;
 
-      const numInputs = Array.from(host.querySelectorAll('input[type="number"], input[type="range"]'));
-      if (numInputs.length > 0) {
-        const inp = numInputs[0];
-        const nextVal = Math.min(180, Math.max(5, (Number(inp.value) || 50) + deltaMin));
-        inp.value = String(nextVal);
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
-        inp.dispatchEvent(new Event('change', { bubbles: true }));
-      }
+  bar.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-tmin]');
+    if (!btn) return;
+    const deltaMin = Number(btn.getAttribute('data-tmin'));
 
-      const clockEl = Array.from(host.querySelectorAll('*')).find(el =>
-        el.children.length === 0 && /^\d{1,3}:\d{2}$/.test(el.textContent.trim())
-      );
+    if (customSec === null) {
+      const clockEl = getClockEl();
       if (clockEl) {
         const [mm, ss] = clockEl.textContent.trim().split(':').map(Number);
-        const newMm = Math.min(180, Math.max(5, mm + deltaMin));
-        clockEl.textContent = `${String(newMm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+        customSec = mm * 60 + ss;
+      } else {
+        customSec = 25 * 60;
       }
-    });
+    }
+    customSec = Math.min(180 * 60, Math.max(5 * 60, customSec + deltaMin * 60));
+    renderClock(customSec);
+  });
 
-    startBtn.parentElement.insertAdjacentElement('afterend', bar);
-  }
+  startBtn.addEventListener('click', (e) => {
+    if (customSec === null) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    if (customRunning) {
+      stopCustom();
+      startBtn.textContent = 'Resume';
+    } else {
+      customRunning = true;
+      startBtn.textContent = 'Pause';
+      customInterval = setInterval(() => {
+        if (customSec <= 0) {
+          stopCustom();
+          startBtn.textContent = 'Start';
+          return;
+        }
+        customSec--;
+        renderClock(customSec);
+      }, 1000);
+    }
+  }, true);
+
+  host.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn || btn === startBtn || btn.closest('[data-spg-timer-bar]')) return;
+    const txt = btn.textContent.trim();
+    if (/^reset$/i.test(txt) || /^\d+\s*m(in)?$/i.test(txt)) {
+      stopCustom();
+      customSec = null;
+      startBtn.textContent = 'Start';
+    }
+  }, true);
+
+  startBtn.parentElement.insertAdjacentElement('afterend', bar);
+}
+
 
   function normalizeSubjectMap(rawObj) {
     const out = {};
