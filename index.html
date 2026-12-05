@@ -2904,11 +2904,11 @@ document.addEventListener('click', (e) => {
   const m = btn.textContent.trim().match(/^([+-]\d+)\s*min$/i);
   const delta = btn.hasAttribute('data-tmin') ? Number(btn.getAttribute('data-tmin')) : (m ? Number(m[1]) : 0);
   if (!delta) return;
-  e.stopImmediatePropagation();
+  e.stopPropagation();
   state.timer.blockMins = Math.min(180, Math.max(5, (state.timer.blockMins || 25) + delta));
   if (!state.timer.running) state.timer.elapsedMs = 0;
   saveState();
-  updateTimerDisplayOnly();
+  renderFocus();
 }, true);
 
   // Initial render
