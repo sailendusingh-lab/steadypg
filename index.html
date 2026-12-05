@@ -1768,7 +1768,9 @@ textarea {
         ${t.mode === 'block' ? `
           <div class="preset-row">
             ${[25, 45, 50, 60, 90].map(m => `<button class="chip ${t.blockMins === m ? 'active' : ''}" data-bmin="${m}">${m}m</button>`).join('')}
-          </div>
+              <button class="chip" data-tmin="-5">-5 min</button>
+    <button class="chip" data-tmin="5">+5 min</button>
+</div>
         ` : ''}
 
         <div class="timer-display" id="timerClockVal">00:00</div>
