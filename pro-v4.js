@@ -1204,6 +1204,31 @@
     return tasks;
   }
 
+    const SUBJECT_COLORS = {
+    Anat: '#f87171', Physio: '#fb923c', Biochem: '#fbbf24', Patho: '#a3e635',
+    Pharma: '#34d399', Micro: '#2dd4bf', FMT: '#22d3ee', PSM: '#38bdf8',
+    Med: '#60a5fa', Surg: '#818cf8', OBG: '#a78bfa', Peds: '#c084fc',
+    Ophthal: '#e879f9', ENT: '#f472b6', Ortho: '#fb7185', Derm: '#f59e0b',
+    Psych: '#10b981', Radio: '#06b6d4', Anesth: '#94a3b8'
+  };
+
+  function getSubjectColor(text) {
+    const t = String(text || '').toLowerCase();
+    const map = [
+      ['anat', 'Anat'], ['physio', 'Physio'], ['biochem', 'Biochem'], ['patho', 'Patho'],
+      ['pharma', 'Pharma'], ['micro', 'Micro'], ['fmt', 'FMT'], ['forensic', 'FMT'],
+      ['psm', 'PSM'], ['community', 'PSM'], ['med', 'Med'], ['surg', 'Surg'],
+      ['obg', 'OBG'], ['gynae', 'OBG'], ['obstet', 'OBG'], ['ped', 'Peds'],
+      ['ophthal', 'Ophthal'], ['eye', 'Ophthal'], ['ent', 'ENT'], ['ortho', 'Ortho'],
+      ['derm', 'Derm'], ['skin', 'Derm'], ['psych', 'Psych'], ['radio', 'Radio'],
+      ['anesth', 'Anesth'], ['anaesth', 'Anesth']
+    ];
+    for (const [kw, key] of map) {
+      if (t.includes(kw)) return { name: key, color: SUBJECT_COLORS[key] };
+    }
+    return null;
+  }
+
   function enhanceCalendarTab(activeTab) {
     const existingPanel = document.getElementById('spg-cal-planner-panel');
     const calInfo = parseDisplayedMonthYear();
@@ -1213,13 +1238,25 @@
     }
 
     const { monthIndex, year, headerEl } = calInfo;
-    // Walk up past calendar header until we reach the full calendar card (containing day numbers)
     let calContainer = headerEl.parentElement;
     while (calContainer && calContainer !== document.body) {
       if (/\b15\b/.test(calContainer.textContent || '') && /\b28\b/.test(calContainer.textContent || '')) break;
       calContainer = calContainer.parentElement;
     }
     if (!calContainer || calContainer === document.body) return;
+
+    // Color-code any native calendar subject chips/labels
+    Array.from(calContainer.querySelectorAll('span, div, button')).forEach(el => {
+      if (el.children.length > 0 || el.closest('#spg-cal-planner-panel')) return;
+      const hit = getSubjectColor(el.textContent);
+      if (hit) {
+        el.style.borderLeft = `3px solid ${hit.color}`;
+        el.style.color = hit.color;
+        el.style.background = `${hit.color}1f`;
+        el.style.borderRadius = '6px';
+        el.style.padding = '1px 5px';
+      }
+    });
 
     const cells = Array.from(calContainer.querySelectorAll('div, button, td')).filter(el => {
       if (el.children.length > 1 || el.closest('#spg-cal-planner-panel')) return false;
@@ -1230,9 +1267,16 @@
     cells.forEach(cell => {
       const dayNum = Number(cell.textContent.trim());
       const iso = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-      const hasPlanned = (ext.calendarEvents[iso] && ext.calendarEvents[iso].length > 0) || getCoreCalendarTasks(iso).length > 0;
+      const evs = ext.calendarEvents[iso] || [];
+      const core = getCoreCalendarTasks(iso);
+      const hasPlanned = evs.length > 0 || core.length > 0;
       cell.classList.toggle('spg-cal-has-items', hasPlanned);
       cell.classList.toggle('spg-cal-selected', ext.selectedCalDate === iso);
+
+      // Tint date cell border with the first subject color planned on that date
+      const firstSubj = evs.map(e => getSubjectColor(e.subject || e.title)).find(Boolean)
+        || core.map(t => getSubjectColor(t.title + ' ' + t.meta)).find(Boolean);
+      cell.style.borderColor = firstSubj ? firstSubj.color : '';
 
       if (!cell.getAttribute('data-spg-cal-bound')) {
         cell.setAttribute('data-spg-cal-bound', '1');
@@ -1266,20 +1310,28 @@
     const coreList = getCoreCalendarTasks(sel);
     const totalCount = customList.length + coreList.length;
 
-    const coreHtml = coreList.map(t => `
-      <div class="spg-task-item ${t.done ? 'done' : ''}">
+    const coreHtml = coreList.map(t => {
+      const sc = getSubjectColor(t.title + ' ' + t.meta);
+      const borderStyle = sc ? `border-left:3px solid ${sc.color};` : '';
+      return `
+      <div class="spg-task-item ${t.done ? 'done' : ''}" style="${borderStyle}">
         <div class="spg-row">
-          <span class="spg-badge">${esc(t.source)}</span>
+          <span class="spg-badge" style="${sc ? `background:${sc.color}22;color:${sc.color};` : ''}">${esc(sc ? sc.name : t.source)}</span>
           <span class="spg-task-text" style="font-size:13px;font-weight:600;">${esc(t.title)}</span>
         </div>
         <span class="spg-sub">${esc(t.meta)}</span>
       </div>
-    `).join('');
+    `;
+    }).join('');
 
-    const customHtml = customList.map(ev => `
-      <div class="spg-task-item ${ev.done ? 'done' : ''}">
+    const customHtml = customList.map(ev => {
+      const sc = getSubjectColor(ev.subject || ev.title);
+      const borderStyle = sc ? `border-left:3px solid ${sc.color};` : '';
+      return `
+      <div class="spg-task-item ${ev.done ? 'done' : ''}" style="${borderStyle}">
         <label class="spg-row" style="flex:1;cursor:pointer;min-width:0;">
-          <input type="checkbox" data-cal-toggle="${esc(ev.id)}" ${ev.done ? 'checked' : ''} style="accent-color:#38bdf8;width:16px;height:16px;">
+          <input type="checkbox" data-cal-toggle="${esc(ev.id)}" ${ev.done ? 'checked' : ''} style="accent-color:${sc ? sc.color : '#38bdf8'};width:16px;height:16px;">
+          ${sc ? `<span class="spg-badge" style="background:${sc.color}22;color:${sc.color};">${esc(sc.name)}</span>` : ''}
           <span class="spg-badge spg-badge-green">${esc(ev.type)}</span>
           <span class="spg-task-text" style="font-size:13px;font-weight:600;">${esc(ev.title)}</span>
         </label>
@@ -1288,7 +1340,8 @@
           <button type="button" class="spg-btn spg-btn-danger" style="padding:3px 7px;font-size:11px;" data-cal-del="${esc(ev.id)}">✕</button>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
 
     panel.innerHTML = `
       <div class="spg-card-head">
@@ -1304,7 +1357,11 @@
           : coreHtml + customHtml}
       </div>
       <div class="spg-row" style="gap:8px;">
-        <input type="text" id="spg-cal-title" class="spg-input" style="flex:2;min-width:150px;" placeholder="Plan task or event (e.g., Revise Cardio + 50 PYQs)">
+        <input type="text" id="spg-cal-title" class="spg-input" style="flex:2;min-width:140px;" placeholder="Plan task (e.g., Cardio + 50 PYQs)">
+        <select id="spg-cal-subj" class="spg-select">
+          <option value="">Subject (Color)</option>
+          ${SUBJECTS_19.map(s => `<option value="${s}">${s}</option>`).join('')}
+        </select>
         <select id="spg-cal-type" class="spg-select">
           <option value="Revision">Revision</option>
           <option value="MCQ / PYQ">MCQ / PYQ</option>
@@ -1312,7 +1369,7 @@
           <option value="Notes / Video">Notes / Video</option>
           <option value="Event">Event</option>
         </select>
-        <input type="text" id="spg-cal-time" class="spg-input" style="width:90px;" placeholder="Time/Dur">
+        <input type="text" id="spg-cal-time" class="spg-input" style="width:85px;" placeholder="Time/Dur">
         <button type="button" id="spg-cal-add-btn" class="spg-btn spg-btn-accent">+ Plan</button>
       </div>
     `;
@@ -1325,6 +1382,7 @@
         ext.calendarEvents[sel].push({
           id: 'ev_' + Date.now(),
           title,
+          subject: document.getElementById('spg-cal-subj')?.value || '',
           type: document.getElementById('spg-cal-type')?.value || 'Revision',
           time: (document.getElementById('spg-cal-time')?.value || '').trim(),
           done: false
@@ -1352,7 +1410,8 @@
     };
   }
 
-  function enhanceFocusTimer(activeTab) {
+
+ function enhanceFocusTimer(activeTab) {
     if (activeTab !== 'focus') return;
     const startBtn = Array.from(document.querySelectorAll('button')).find(b =>
       !b.closest('#spg-anchor-view') && /^(Start|Resume|Start Focus|Start Timer)$/i.test(b.textContent.trim())
@@ -1403,15 +1462,29 @@
     startBtn.parentElement.insertAdjacentElement('afterend', bar);
   }
 
-  function normalizeSubjectMap(rawObj) {
+    function calcExamScore(exam, correct, wrong) {
+    const c = Number(correct) || 0;
+    const w = Number(wrong) || 0;
+    if (exam === 'NEET-PG') return Number((c * 4 - w * 1).toFixed(2));
+    return Number((c * 1 - w / 3).toFixed(2));
+  }
+
+  function normalizeSubjectMap(rawObj, exam) {
     const out = {};
     if (!rawObj || typeof rawObj !== 'object') return out;
     Object.keys(rawObj).forEach(k => {
       const clean = k.trim().toLowerCase();
       const match = SUBJECTS_19.find(s => clean.startsWith(s.toLowerCase()));
-      if (match && rawObj[k] !== '' && rawObj[k] !== null && rawObj[k] !== undefined) {
-        const val = Number(typeof rawObj[k] === 'object' ? (rawObj[k].score ?? rawObj[k].pct ?? rawObj[k].acc) : rawObj[k]);
-        if (!Number.isNaN(val)) out[match] = val;
+      if (!match || rawObj[k] === '' || rawObj[k] === null || rawObj[k] === undefined) return;
+      if (typeof rawObj[k] === 'object') {
+        const c = Number(rawObj[k].correct ?? rawObj[k].c ?? 0);
+        const w = Number(rawObj[k].wrong ?? rawObj[k].w ?? 0);
+        const s = Number(rawObj[k].skipped ?? rawObj[k].s ?? 0);
+        const score = rawObj[k].score !== undefined ? Number(rawObj[k].score) : calcExamScore(exam, c, w);
+        out[match] = { c, w, s, score };
+      } else {
+        const val = Number(rawObj[k]);
+        if (!Number.isNaN(val)) out[match] = { c: val, w: 0, s: 0, score: val };
       }
     });
     return out;
@@ -1427,11 +1500,13 @@
 
     const mappedCore = coreGts.map((gt, idx) => {
       const examStr = String(gt.exam || gt.type || '').toUpperCase();
-      const score = Number(gt.score ?? gt.marks ?? gt.totalScore ?? 0);
-      const maxScore = Number(gt.maxScore ?? gt.total ?? (examStr.includes('NEET') || score > 200 ? 800 : 200));
+      const rawScore = Number(gt.score ?? gt.marks ?? gt.totalScore ?? 0);
+      const maxScore = Number(gt.maxScore ?? gt.total ?? (examStr.includes('NEET') || rawScore > 200 ? 800 : 200));
       const exam = (examStr.includes('NEET') || (!examStr.includes('INI') && maxScore > 200)) ? 'NEET-PG' : 'INI-CET';
-      const acc = Number(gt.accuracy ?? gt.acc ?? (gt.correct && gt.attempted ? Math.round((gt.correct / gt.attempted) * 100) : 0));
-      const negs = Number(gt.negatives ?? gt.negs ?? gt.wrong ?? 0);
+      const correct = Number(gt.correct ?? 0);
+      const wrong = Number(gt.wrong ?? gt.negatives ?? gt.negs ?? 0);
+      const skipped = Number(gt.skipped ?? gt.unattempted ?? 0);
+      const score = rawScore || calcExamScore(exam, correct, wrong);
       return {
         id: gt.id || `core_${idx}`,
         source: 'core',
@@ -1439,17 +1514,28 @@
         label: gt.title || gt.name || `GT #${idx + 1}`,
         date: gt.date || '',
         score,
-        acc,
-        negs,
-        subjectScores: normalizeSubjectMap(gt.subjectScores || gt.subjects || {})
+        correct,
+        wrong,
+        skipped,
+        subjectScores: normalizeSubjectMap(gt.subjectScores || gt.subjects || {}, exam)
       };
     });
 
-    const mappedExtra = (ext.extraGts || []).map(gt => ({
-      ...gt,
-      source: 'pro',
-      subjectScores: normalizeSubjectMap(gt.subjectScores || {})
-    }));
+    const mappedExtra = (ext.extraGts || []).map(gt => {
+      const correct = Number(gt.correct ?? 0);
+      const wrong = Number(gt.wrong ?? gt.negs ?? 0);
+      const skipped = Number(gt.skipped ?? 0);
+      const score = gt.score !== undefined ? Number(gt.score) : calcExamScore(gt.exam, correct, wrong);
+      return {
+        ...gt,
+        source: 'pro',
+        score,
+        correct,
+        wrong,
+        skipped,
+        subjectScores: normalizeSubjectMap(gt.subjectScores || {}, gt.exam)
+      };
+    });
 
     return [...mappedCore, ...mappedExtra];
   }
@@ -1457,7 +1543,7 @@
   function buildSvgLineChart(points, targetValue, strokeColor, compact) {
     if (!points.length) {
       return `<div class="spg-sub" style="padding:${compact ? '12px 4px' : '24px 8px'};text-align:center;">
-        ${compact ? 'No data' : 'No tests logged yet. Tap <b>+ Log GT & Subject Scores</b> above to plot.'}
+        ${compact ? 'No data' : 'No tests logged yet. Tap <b>+ Log GT</b> above to plot.'}
       </div>`;
     }
 
@@ -1513,7 +1599,6 @@
     `;
   }
 
-  // FIXED: Walk out to the true outer SCORE TREND LINE GRAPH card (never insert inside its header!)
   function enhanceGtAnalytics(activeTab) {
     const existing = document.getElementById('spg-dual-gt-graphs');
     const graphHeading = Array.from(document.querySelectorAll('*')).find(el =>
@@ -1550,6 +1635,10 @@
     if (lastGtSig === sig && wrap.innerHTML) return;
     lastGtSig = sig;
 
+    const validMetrics = ['score', 'correct', 'wrong', 'skipped'];
+    if (!validMetrics.includes(ext.graphMetricInicet)) ext.graphMetricInicet = 'score';
+    if (!validMetrics.includes(ext.graphMetricNeet)) ext.graphMetricNeet = 'score';
+
     const inicetGts = allGts.filter(g => g.exam === 'INI-CET');
     const neetGts = allGts.filter(g => g.exam === 'NEET-PG');
     const iniExam = ext.exams.find(e => e.id === 'inicet') || { targetScore: 145 };
@@ -1559,24 +1648,26 @@
     const neetPts = neetGts.map(g => ({ label: g.label, val: g[ext.graphMetricNeet] || 0 }));
 
     const subjPool = ext.subjExamFilter === 'All' ? allGts : allGts.filter(g => g.exam === ext.subjExamFilter);
-    const getSubjectPoints = (subj) => subjPool
-      .filter(g => g.subjectScores && g.subjectScores[subj] !== undefined)
-      .map(g => ({ label: g.label, val: g.subjectScores[subj] }));
+    const getSubjectEntries = (subj) => subjPool
+      .filter(g => g.subjectScores && g.subjectScores[subj])
+      .map(g => ({ label: g.label, val: g.subjectScores[subj].c, detail: g.subjectScores[subj] }));
 
-    const selSubjPts = getSubjectPoints(ext.selectedSubject);
-    const selAvg = selSubjPts.length ? (selSubjPts.reduce((s, p) => s + p.val, 0) / selSubjPts.length).toFixed(1) : '—';
-    const selLatest = selSubjPts.length ? selSubjPts[selSubjPts.length - 1].val : '—';
+    const selSubjPts = getSubjectEntries(ext.selectedSubject);
+    const selLast = selSubjPts.length ? selSubjPts[selSubjPts.length - 1].detail : null;
+    const selLastTxt = selLast ? `${selLast.c}C / ${selLast.w}W / ${selLast.s}S` : '—';
     const totalMistakes = ext.mistakeTags.reduce((s, m) => s + (m.count || 0), 0);
+
+    const metricLabel = (m) => m === 'score' ? 'Score' : m === 'correct' ? 'Correct' : m === 'wrong' ? 'Wrong' : 'Skipped';
 
     wrap.innerHTML = `
       <div class="spg-card">
         <div class="spg-card-head" style="margin-bottom:${ext.showGtForm ? '10px' : '0'};">
           <div>
             <div class="spg-title">Dual Exam & 19-Subject Analytics</div>
-            <div class="spg-sub">Log GT + per-subject scores (%) to plot all line graphs live</div>
+            <div class="spg-sub">INI-CET (+1 / -1/3) • NEET-PG (+4 / -1) • Auto-calculates Total Score</div>
           </div>
           <button type="button" id="spg-toggle-gtform" class="spg-btn spg-btn-accent">
-            ${ext.showGtForm ? 'Hide Logger' : '+ Log GT & Subject Scores'}
+            ${ext.showGtForm ? 'Hide Logger' : '+ Log GT'}
           </button>
         </div>
 
@@ -1585,18 +1676,29 @@
             <div class="spg-form-grid" style="margin-bottom:10px;">
               <input type="text" id="spg-gt-name" class="spg-input" placeholder="GT Name (e.g. GT 4)">
               <select id="spg-gt-exam" class="spg-select">
-                <option value="INI-CET">INI-CET (Max 200)</option>
-                <option value="NEET-PG">NEET-PG (Max 800)</option>
+                <option value="INI-CET">INI-CET (+1 / -1/3)</option>
+                <option value="NEET-PG">NEET-PG (+4 / -1)</option>
               </select>
               <input type="date" id="spg-gt-date" class="spg-input" value="${todayISO()}">
-              <input type="number" id="spg-gt-score" class="spg-input" placeholder="Total Score">
-              <input type="number" id="spg-gt-acc" class="spg-input" placeholder="Accuracy %">
-              <input type="number" id="spg-gt-negs" class="spg-input" placeholder="Negatives">
+              <input type="number" id="spg-gt-correct" class="spg-input" placeholder="Total Correct">
+              <input type="number" id="spg-gt-wrong" class="spg-input" placeholder="Total Wrong">
+              <input type="number" id="spg-gt-skipped" class="spg-input" placeholder="Total Skipped">
+              <input type="number" step="0.01" id="spg-gt-score" class="spg-input" placeholder="Total Score (Auto)" readonly style="font-weight:700;color:var(--accent);">
             </div>
-            <div class="spg-sub" style="font-weight:700;margin-bottom:6px;">Optional: Enter Subject-Wise Scores or Accuracy % (leave blank to skip)</div>
-            <div class="spg-form-grid" style="margin-bottom:10px;">
+            <div class="spg-row" style="justify-content:space-between;margin-bottom:6px;">
+              <span class="spg-sub" style="font-weight:700;">Subject-Wise: Correct (C) • Wrong (W) • Skipped (S)</span>
+              <button type="button" id="spg-sum-subjs" class="spg-btn" style="padding:4px 8px;font-size:11px;">Sum Subjects → Total</button>
+            </div>
+            <div class="spg-subj-grid" style="margin-bottom:10px;">
               ${SUBJECTS_19.map(s => `
-                <input type="number" class="spg-input" data-subj-inp="${s}" placeholder="${s} score/%">
+                <div class="spg-mini-card" style="padding:6px;">
+                  <div style="font-size:11px;font-weight:700;margin-bottom:4px;color:#f1f5f9;">${s}</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;">
+                    <input type="number" class="spg-input" style="padding:4px;font-size:11px;" data-sc="${s}" placeholder="C">
+                    <input type="number" class="spg-input" style="padding:4px;font-size:11px;" data-sw="${s}" placeholder="W">
+                    <input type="number" class="spg-input" style="padding:4px;font-size:11px;" data-ss="${s}" placeholder="S">
+                  </div>
+                </div>
               `).join('')}
             </div>
             <div class="spg-row">
@@ -1610,13 +1712,13 @@
         <div class="spg-card">
           <div class="spg-card-head">
             <div>
-              <div class="spg-title" style="color:var(--accent);">INI-CET Score Line Graph (${inicetGts.length})</div>
+              <div class="spg-title" style="color:var(--accent);">INI-CET Line Graph (${inicetGts.length})</div>
               <div class="spg-sub">Max 200 • Target ${iniExam.targetScore}</div>
             </div>
             <div class="spg-row">
-              ${['score', 'acc', 'negs'].map(m => `
+              ${validMetrics.map(m => `
                 <button type="button" class="spg-pill ${ext.graphMetricInicet === m ? 'active' : ''}" data-gm-ini="${m}">
-                  ${m === 'score' ? 'Score' : m === 'acc' ? 'Acc %' : 'Negs'}
+                  ${metricLabel(m)}
                 </button>
               `).join('')}
             </div>
@@ -1627,13 +1729,13 @@
         <div class="spg-card">
           <div class="spg-card-head">
             <div>
-              <div class="spg-title" style="color:var(--green);">NEET-PG Score Line Graph (${neetGts.length})</div>
+              <div class="spg-title" style="color:var(--green);">NEET-PG Line Graph (${neetGts.length})</div>
               <div class="spg-sub">Max 800 • Target ${neetExam.targetScore}</div>
             </div>
             <div class="spg-row">
-              ${['score', 'acc', 'negs'].map(m => `
+              ${validMetrics.map(m => `
                 <button type="button" class="spg-pill ${ext.graphMetricNeet === m ? 'active' : ''}" data-gm-neet="${m}">
-                  ${m === 'score' ? 'Score' : m === 'acc' ? 'Acc %' : 'Negs'}
+                  ${metricLabel(m)}
                 </button>
               `).join('')}
             </div>
@@ -1645,8 +1747,8 @@
       <div class="spg-card">
         <div class="spg-card-head">
           <div>
-            <div class="spg-title" style="color:#a78bfa;">Subject-Wise GT Trend Line Graphs (19 Subjects)</div>
-            <div class="spg-sub">Tap a subject to inspect its curve, or view all 19 together</div>
+            <div class="spg-title" style="color:#a78bfa;">Subject-Wise GT Trend (Correct Count)</div>
+            <div class="spg-sub">Tap a subject to see Correct / Wrong / Skipped history</div>
           </div>
           <div class="spg-row">
             ${['All', 'INI-CET', 'NEET-PG'].map(ex => `
@@ -1661,25 +1763,26 @@
         ${ext.subjViewMode === 'single' ? `
           <div class="spg-row" style="margin-bottom:10px;">
             ${SUBJECTS_19.map(s => {
-              const has = getSubjectPoints(s).length > 0;
+              const has = getSubjectEntries(s).length > 0;
               return `<button type="button" class="spg-pill ${ext.selectedSubject === s ? 'active' : ''} ${has ? 'has-data' : ''}" data-sel-subj="${s}">${s}</button>`;
             }).join('')}
           </div>
           <div class="spg-row" style="justify-content:space-between;margin-bottom:6px;">
-            <span style="font-size:14px;font-weight:700;color:#f1f5f9;">${esc(ext.selectedSubject)} Trend (${selSubjPts.length} GTs)</span>
-            <span class="spg-sub">Latest: <b style="color:var(--accent);">${selLatest}</b> • Avg: <b style="color:var(--green);">${selAvg}</b></span>
+            <span style="font-size:14px;font-weight:700;color:#f1f5f9;">${esc(ext.selectedSubject)} (${selSubjPts.length} GTs)</span>
+            <span class="spg-sub">Latest: <b style="color:var(--accent);">${selLastTxt}</b></span>
           </div>
           ${buildSvgLineChart(selSubjPts, 0, '#a78bfa', false)}
         ` : `
           <div class="spg-subj-grid">
             ${SUBJECTS_19.map(s => {
-              const pts = getSubjectPoints(s);
-              const latest = pts.length ? pts[pts.length - 1].val : '—';
+              const pts = getSubjectEntries(s);
+              const last = pts.length ? pts[pts.length - 1].detail : null;
+              const badgeTxt = last ? `${last.c}C/${last.w}W/${last.s}S` : '—';
               return `
                 <div class="spg-mini-card">
                   <div class="spg-row" style="justify-content:space-between;margin-bottom:4px;">
                     <span style="font-size:12px;font-weight:700;color:#f1f5f9;">${s}</span>
-                    <span class="spg-badge">${latest}</span>
+                    <span class="spg-badge">${badgeTxt}</span>
                   </div>
                   ${buildSvgLineChart(pts, 0, '#a78bfa', true)}
                 </div>
@@ -1690,13 +1793,13 @@
 
         ${(ext.extraGts || []).length > 0 ? `
           <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:8px;">
-            <div class="spg-sub" style="font-weight:700;margin-bottom:6px;">Pro Logged GTs (${ext.extraGts.length})</div>
+            <div class="spg-sub" style="font-weight:700;margin-bottom:6px;">Logged GTs (${ext.extraGts.length})</div>
             ${ext.extraGts.map(g => `
               <div class="spg-task-item">
                 <div>
                   <span class="spg-badge ${g.exam === 'NEET-PG' ? 'spg-badge-green' : ''}">${g.exam}</span>
                   <b style="font-size:13px;margin-left:6px;">${esc(g.label)}</b>
-                  <span class="spg-sub" style="margin-left:6px;">Score: ${g.score} • Acc: ${g.acc}% • Negs: ${g.negs}</span>
+                  <span class="spg-sub" style="margin-left:6px;">Score: <b style="color:var(--accent);">${g.score}</b> • C: ${g.correct ?? 0} • W: ${g.wrong ?? 0} • S: ${g.skipped ?? 0}</span>
                 </div>
                 <button type="button" class="spg-btn spg-btn-danger" style="padding:3px 7px;font-size:11px;" data-del-progt="${esc(g.id)}">✕</button>
               </div>
@@ -1710,28 +1813,37 @@
           <span class="spg-title">Custom GT Mistake Audit Tags</span>
           <span class="spg-badge">${totalMistakes} Tagged Errors</span>
         </div>
-        ${ext.mistakeTags.map(tag => {
-          const pct = totalMistakes > 0 ? Math.round((tag.count / totalMistakes) * 100) : 0;
-          return `
-            <div class="spg-task-item" style="flex-direction:column;align-items:stretch;">
-              <div class="spg-row" style="justify-content:space-between;">
-                <span style="font-size:13px;font-weight:600;">${esc(tag.label)} <span class="spg-sub">(${pct}%)</span></span>
-                <div class="spg-row-nowrap">
-                  <button type="button" class="spg-btn spg-btn-danger" style="padding:3px 8px;" data-mt-id="${esc(tag.id)}" data-mt-d="-1">-1</button>
-                  <span style="min-width:22px;text-align:center;font-weight:700;">${tag.count}</span>
-                  <button type="button" class="spg-btn spg-btn-green" style="padding:3px 8px;" data-mt-id="${esc(tag.id)}" data-mt-d="1">+1</button>
-                </div>
-              </div>
-              <div class="spg-bar-track"><div class="spg-bar-fill" style="width:${pct}%;"></div></div>
+        ${ext.mistakeTags.map(tag => `
+          <div class="spg-task-item">
+            <span style="font-size:13px;font-weight:600;">${esc(tag.label)}</span>
+            <div class="spg-row-nowrap">
+              <button type="button" class="spg-btn spg-btn-danger" style="padding:3px 8px;" data-mt-id="${esc(tag.id)}" data-mt-d="-1">-1</button>
+              <span style="min-width:22px;text-align:center;font-weight:700;">${tag.count}</span>
+              <button type="button" class="spg-btn spg-btn-green" style="padding:3px 8px;" data-mt-id="${esc(tag.id)}" data-mt-d="1">+1</button>
             </div>
-          `;
-        }).join('')}
+          </div>
+        `).join('')}
         <div class="spg-row" style="margin-top:8px;">
           <input type="text" id="spg-new-mtag" class="spg-input" style="flex:1;" placeholder="Add custom error tag (e.g., Drug Dose / Calculation)...">
           <button type="button" id="spg-add-mtag" class="spg-btn spg-btn-accent">+ Add Tag</button>
         </div>
       </div>
     `;
+
+    const updateAutoScore = () => {
+      const exam = document.getElementById('spg-gt-exam')?.value || 'INI-CET';
+      const c = Number(document.getElementById('spg-gt-correct')?.value || 0);
+      const w = Number(document.getElementById('spg-gt-wrong')?.value || 0);
+      const scoreEl = document.getElementById('spg-gt-score');
+      if (scoreEl) scoreEl.value = calcExamScore(exam, c, w);
+    };
+
+    wrap.oninput = (e) => {
+      if (e.target.id === 'spg-gt-correct' || e.target.id === 'spg-gt-wrong') updateAutoScore();
+    };
+    wrap.onchange = (e) => {
+      if (e.target.id === 'spg-gt-exam') updateAutoScore();
+    };
 
     wrap.onclick = (e) => {
       if (e.target.id === 'spg-toggle-gtform') {
@@ -1740,18 +1852,38 @@
         enhanceGtAnalytics('gts');
         return;
       }
+      if (e.target.id === 'spg-sum-subjs') {
+        let tc = 0, tw = 0, ts = 0;
+        SUBJECTS_19.forEach(s => {
+          tc += Number(wrap.querySelector(`input[data-sc="${s}"]`)?.value || 0);
+          tw += Number(wrap.querySelector(`input[data-sw="${s}"]`)?.value || 0);
+          ts += Number(wrap.querySelector(`input[data-ss="${s}"]`)?.value || 0);
+        });
+        document.getElementById('spg-gt-correct').value = tc;
+        document.getElementById('spg-gt-wrong').value = tw;
+        document.getElementById('spg-gt-skipped').value = ts;
+        updateAutoScore();
+        return;
+      }
       if (e.target.id === 'spg-save-gt') {
         const exam = document.getElementById('spg-gt-exam')?.value || 'INI-CET';
         const label = (document.getElementById('spg-gt-name')?.value || '').trim() || `${exam} GT #${(ext.extraGts.length + 1)}`;
         const date = document.getElementById('spg-gt-date')?.value || todayISO();
-        const score = Number(document.getElementById('spg-gt-score')?.value || 0);
-        const acc = Number(document.getElementById('spg-gt-acc')?.value || 0);
-        const negs = Number(document.getElementById('spg-gt-negs')?.value || 0);
+        const correct = Number(document.getElementById('spg-gt-correct')?.value || 0);
+        const wrong = Number(document.getElementById('spg-gt-wrong')?.value || 0);
+        const skipped = Number(document.getElementById('spg-gt-skipped')?.value || 0);
+        const score = calcExamScore(exam, correct, wrong);
         const subjectScores = {};
-        wrap.querySelectorAll('input[data-subj-inp]').forEach(inp => {
-          if (inp.value !== '') subjectScores[inp.getAttribute('data-subj-inp')] = Number(inp.value);
+        SUBJECTS_19.forEach(s => {
+          const cVal = wrap.querySelector(`input[data-sc="${s}"]`)?.value;
+          const wVal = wrap.querySelector(`input[data-sw="${s}"]`)?.value;
+          const sVal = wrap.querySelector(`input[data-ss="${s}"]`)?.value;
+          if (cVal !== '' || wVal !== '' || sVal !== '') {
+            const c = Number(cVal || 0), w = Number(wVal || 0), sk = Number(sVal || 0);
+            subjectScores[s] = { c, w, s: sk, score: calcExamScore(exam, c, w) };
+          }
         });
-        ext.extraGts.push({ id: 'pgt_' + Date.now(), exam, label, date, score, acc, negs, subjectScores });
+        ext.extraGts.push({ id: 'pgt_' + Date.now(), exam, label, date, score, correct, wrong, skipped, subjectScores });
         ext.showGtForm = false;
         saveExt();
         enhanceGtAnalytics('gts');
@@ -1815,6 +1947,7 @@
       }
     };
   }
+
 
   function enhanceSettingsModal() {
     const closeBtn = document.getElementById('closeSettingsBtn');
